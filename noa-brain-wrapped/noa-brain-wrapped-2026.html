@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<!--
+  NoA Brain Wrapped 2026
+  Snapshot: 2026-12-11 18:53 CET. Period: 2026-01-01 to 2026-12-11.
+  GitHub search dates are UTC; git history and time-of-day facts use Europe/Stockholm.
+
+  Repositories (GitHub org app-shack):
+    noa-gpt-flutter (web app), noa-ai (backend), noa-ai-agents (agent runtime),
+    noa-brain-agent-evals (answer-quality checks).
+
+  Merged PRs = 1,673 (app 403, backend 773, agents 196, quality checks 301; 103 opened by bots):
+    gh pr list --repo app-shack/REPO --state merged --limit 1000 --search "merged:2026-01-01..2026-12-11"
+      --json number,title,author,mergedAt,createdAt,additions,deletions,changedFiles,headRefName,baseRefName,labels,mergedBy
+    Cross-check: gh api -X GET search/issues -f q="repo:app-shack/REPO is:pr is:merged merged:2026-01-01..2026-12-11" (same totals)
+  Tasks completed = 838 of 916 closed GitHub issues (stateReason COMPLETED):
+    gh issue list --repo app-shack/REPO --state closed --limit 1000 --search "closed:2026-01-01..2026-12-11"
+      --json number,title,author,createdAt,closedAt,labels,stateReason
+    Cross-check: search/issues q="repo:app-shack/REPO is:issue is:closed reason:completed closed:2026-01-01..2026-12-11"
+    Jira is not used for NoA Brain (the only visible Jira project belongs to another engagement).
+  Commits = 3,961 non-merge commits reachable from main:
+    git log origin/main --no-merges --since=2026-01-01T00:00:00+01:00 --until=2026-12-11T23:59:59+01:00
+  Lines added/deleted = 1,022,733 / 196,921 from the same git log with numstat, excluding the generated API client,
+    *.g.dart, *.freezed.dart, *.gen.dart, lockfiles, migrations, docs and markdown, JSON/CSV data, images,
+    .cursor/ and .claude/.
+  Releases = 145: 43 web app version tags (0.0.85 to 0.0.127) + 102 agent releases
+    (gh release list --repo app-shack/noa-ai-agents). The 836 automatic API-schema releases are not counted.
+  Tests = declarations counted with git grep at the last main commit before 2026-01-01 and at origin/main:
+    Dart ^\s*(test|testWidgets|blocTest(<..>)?)\( in *_test.dart; Python ^\s*(async\s+)?def test_; JS ^\s*(it|test)\( in *.test.*
+    App 1,970 to 7,875; backend 163 to 8,348; agents 0 to 1,976; quality-check tooling 0 to 3,778.
+    Static counts are conservative: ./tool/run_tests.sh on origin/main 66ea3f27 executed 8,495 web app tests
+    (+13 skipped) against 7,875 counted, because loops generate extra tests. Both dates use the same method.
+  Coverage = ./tool/run_tests.sh on origin/main 66ea3f27 (2026-12-11): web app 100.0% line coverage,
+    whole Flutter workspace 99.9%. Backend and agent coverage were not measured for this snapshot.
+  Proxies: AI-agent changes = head branch starting cursor/ or author app/cursor (764 of 1,673).
+    Fixes = non-bot PRs whose title matches ^(fix|bug|hotfix)\b, ^fix\(, \bfix(es|ed)?\b or branch fix/ hotfix/ bugfix/ (320).
+    Error-report fixes = PR title or branch mentions sentry, NOA-AI- or NOA-GPT-FLUTTER- (50).
+      Sentry keeps 90 days of issues, so a full-year resolved count is not available.
+  Physical comparisons: 50 lines per printed page, 0.1 mm per sheet; reading at 300 lines an hour, 40-hour weeks.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>NoA Brain Wrapped 2026</title>
+<style>
+:root{
+  --ink:#f8f8f8; --ink-2:#d9d4e8; --muted:#b4adc6; --dark:#211a31;
+  --violet:#a681f7; --violet-2:#b89af9; --violet-3:#dbcdfc; --violet-4:#ede6fd; --violet-deep:#6e4fb2;
+  --surface:#111111; --surface-2:#202020; --surface-3:#2b2b2b; --surface-4:#383838;
+  --gold:#f3c969; --red:#e5716b; --green:#6cc79a; --snow:#ffffff;
+  --top:9vmin; --bottom:14.5vmin; --pad-x:7vmin;
+  --fs-hero:13vmin; --fs-h1:7.2vmin; --fs-h2:4.6vmin; --fs-b:3.1vmin; --fs-s:2.3vmin; --fs-num:8.6vmin;
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+@media (max-aspect-ratio: 1/1){
+  :root{ --top:15vmin; --bottom:24vmin; --pad-x:6vmin;
+    --fs-hero:16vmin; --fs-h1:9.4vmin; --fs-h2:6.4vmin; --fs-b:4.5vmin; --fs-s:3.6vmin; --fs-num:11vmin; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:var(--sans);overflow:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font:inherit;color:inherit}
+#app{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+#bg{position:absolute;inset:0;z-index:0;isolation:isolate;pointer-events:none}
+.bgl{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
+.bgl.on{opacity:1}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stage{position:absolute;inset:0}
+
+/* ---------- slides ---------- */
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:var(--top) var(--pad-x) var(--bottom);visibility:hidden;opacity:0}
+.slide.active{visibility:visible;opacity:1;transition:opacity .45s ease}
+.slide.leaving{visibility:visible;opacity:0;transition:opacity .45s ease}
+.slide.leaving .a{opacity:1}
+.in{position:relative;z-index:1;width:100%;max-width:158vmin;max-height:100%}
+.light{color:var(--dark)}
+.center{text-align:center}
+.eyebrow{font-size:var(--fs-s);letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--violet-2);margin:0 0 1.6vmin}
+.light .eyebrow{color:var(--violet-deep)}
+h1,h2,h3,p{margin:0}
+.h1{font-family:var(--serif);font-size:var(--fs-h1);line-height:1.04;font-weight:700;letter-spacing:-.01em}
+.h2{font-size:var(--fs-h2);line-height:1.12;font-weight:700}
+.lead{font-size:var(--fs-b);line-height:1.35;color:var(--ink-2);margin-top:2vmin;max-width:64vmin}
+.light .lead{color:#3d3352}
+.small{font-size:var(--fs-s);line-height:1.35;color:var(--muted)}
+.light .small{color:#4f4466}
+.punch{font-size:var(--fs-b);line-height:1.3;font-weight:700;margin-top:3vmin}
+.slide p{text-wrap:pretty}
+.nw{white-space:nowrap}
+.slide .h1,.slide .h2,.slide .lead,.slide .punch{text-wrap:balance}
+.hl{color:var(--gold)}
+.hv{color:var(--violet-2)}
+.light .hv{color:var(--violet-deep)}
+.split{display:grid;grid-template-columns:1fr 1.08fr;gap:6vmin;align-items:center}
+@media (max-aspect-ratio: 1/1){
+  .split{grid-template-columns:1fr;gap:4.5vmin}
+  .lead{max-width:none}
+}
+.deco{position:absolute;border-radius:50%;filter:blur(2vmin);opacity:.5;z-index:0;pointer-events:none}
+
+/* ---------- entry animations ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(4vmin)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideL{from{opacity:0;transform:translateX(-6vmin)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(6vmin)}to{opacity:1;transform:none}}
+@keyframes growY{from{transform:scaleY(0)}to{transform:none}}
+@keyframes growX{from{transform:scaleX(0)}to{transform:none}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4vmin)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.08);opacity:1}}
+.slide .a{opacity:0}
+.slide.active .a{animation:rise .9s var(--ease) var(--d,0s) both}
+.slide.active .a.pop{animation-name:pop;animation-duration:.75s}
+.slide.active .a.fade{animation-name:fadeIn;animation-duration:1s}
+.slide.active .a.sl{animation-name:slideL}
+.slide.active .a.sr{animation-name:slideR}
+.slide.active .grow-y{transform-origin:50% 100%;animation:growY 1s var(--ease) var(--d,0s) both}
+.slide.active .grow-x{transform-origin:0 50%;animation:growX 1.2s var(--ease) var(--d,0s) both}
+.slide.active .draw{animation:draw var(--dur,1.6s) ease-in-out var(--d,0s) both}
+.draw{stroke-dasharray:1;stroke-dashoffset:0}
+@keyframes dashIn{from{stroke-dasharray:0 1}}
+.slide.active .dash-in{animation:dashIn var(--dur,1.6s) ease-out var(--d,0s) both}
+svg .grow-y{transform-box:fill-box}
+body.paused .slide, body.paused .slide *, body.paused .slide *::before, body.paused .slide *::after{animation-play-state:paused!important}
+
+/* ---------- progress + controls ---------- */
+.progress{position:absolute;left:0;right:0;top:0;display:flex;gap:.6vmin;padding:2.4vmin var(--pad-x) 0;z-index:20;pointer-events:none;color:#fff}
+.seg{flex:1;height:max(3px,.55vmin);border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}
+.seg i{display:block;height:100%;width:0;background:currentColor;border-radius:inherit}
+body[data-tone=light] .progress{color:var(--dark)}
+body[data-tone=light] .seg{background:rgba(33,26,49,.2)}
+.brandtag{position:absolute;top:4.6vmin;left:var(--pad-x);z-index:20;display:flex;align-items:center;gap:1vmin;font-size:var(--fs-s);font-weight:700;opacity:.85;pointer-events:none}
+.brandtag svg{height:2.2vmin;width:auto}
+body[data-tone=light] .brandtag{color:var(--dark)}
+@media (max-aspect-ratio: 1/1){ .brandtag{top:6vmin} .brandtag svg{height:3vmin} }
+.controls{position:absolute;left:50%;bottom:3vmin;transform:translateX(-50%);z-index:30;display:flex;gap:.8vmin;align-items:center;
+  padding:1vmin 1.4vmin;border-radius:99px;background:rgba(17,17,17,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 1vmin 4vmin rgba(0,0,0,.35);transition:opacity .35s ease,transform .35s ease}
+.controls button{width:max(38px,5.6vmin);height:max(38px,5.6vmin);border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;color:#fff}
+.controls button:hover,.controls button:focus-visible{background:rgba(255,255,255,.16);outline:none}
+.controls button:focus-visible{box-shadow:0 0 0 2px var(--violet-2)}
+.controls svg{width:55%;height:55%;fill:currentColor}
+.controls .main{background:#fff;color:#111}
+.controls .main:hover,.controls .main:focus-visible{background:var(--violet-3)}
+.controls .time{font-size:max(12px,1.9vmin);font-variant-numeric:tabular-nums;color:#ddd;padding:0 1vmin;min-width:9ch;text-align:center}
+@media (max-aspect-ratio: 1/1){ .controls{bottom:5vmin;gap:.4vmin;padding:1.2vmin 2vmin} .controls button{width:max(40px,10vmin);height:max(40px,10vmin)} .controls .time{display:none} }
+#app.idle .controls{opacity:0;transform:translate(-50%,2vmin);pointer-events:none}
+#app.idle{cursor:none}
+.hide{display:none!important}
+
+/* ---------- start screen ---------- */
+#start{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;text-align:center;padding:6vmin;
+  background:radial-gradient(120% 80% at 50% 110%,#4a2d8f 0%,#1c162a 45%,#0b0910 100%)}
+#start .logo{display:flex;align-items:center;gap:2vmin;font-family:var(--serif);font-size:9vmin;font-weight:700}
+#start .logo svg{height:6.6vmin;width:auto}
+#start p{font-size:var(--fs-b);color:var(--ink-2);max-width:80vmin;line-height:1.4}
+#start .go{display:flex;align-items:center;gap:2vmin;border:0;border-radius:99px;padding:2.2vmin 5vmin;font-size:max(18px,3.6vmin);font-weight:800;cursor:pointer;
+  background:#fff;color:#111;box-shadow:0 0 0 0 rgba(184,154,249,.6);animation:ring 2.2s infinite}
+#start .go svg{width:3.6vmin;height:3.6vmin;fill:currentColor}
+#start .go:focus-visible{outline:3px solid var(--violet-2);outline-offset:4px}
+#start .keys{font-size:var(--fs-s);color:var(--muted)}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(184,154,249,.55)}70%{box-shadow:0 0 0 3vmin rgba(184,154,249,0)}100%{box-shadow:0 0 0 0 rgba(184,154,249,0)}}
+
+/* ---------- shared bits ---------- */
+.num{font-family:var(--serif);font-size:var(--fs-num);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tile{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:2.4vmin;padding:2.6vmin}
+.light .tile{background:rgba(255,255,255,.55);border-color:rgba(33,26,49,.12)}
+.emoji{font-size:1.25em;line-height:1}
+.chip{display:inline-flex;align-items:center;gap:1vmin;padding:1.2vmin 2vmin;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);font-size:var(--fs-s);font-weight:600;white-space:nowrap}
+.timeline{display:flex;flex-wrap:wrap;gap:1.2vmin;margin-top:3vmin}
+.timeline .chip b{color:var(--violet-2)}
+.light .timeline .chip{background:rgba(255,255,255,.6);border-color:rgba(33,26,49,.12)}
+.light .timeline .chip b{color:var(--violet-deep)}
+
+/* ---------- mock app windows ---------- */
+.mock{background:#111;color:#f8f8f8;border-radius:2.2vmin;box-shadow:0 3vmin 8vmin rgba(20,10,40,.45),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;font-size:2vmin;text-align:left}
+.mock .bar{display:flex;gap:.8vmin;padding:1.4vmin 1.8vmin;background:#202020}
+.mock .bar i{width:1.2vmin;height:1.2vmin;border-radius:50%;background:#464646}
+.mock .bar i:first-child{background:#e5716b}.mock .bar i:nth-child(2){background:#f3c969}.mock .bar i:nth-child(3){background:#6cc79a}
+@media (max-aspect-ratio: 1/1){ .mock{font-size:3.2vmin} }
+
+.m-proj{display:grid;grid-template-columns:7vmin 1fr;min-height:40vmin;background:radial-gradient(120% 90% at 50% 120%,#1c162a,#111 60%)}
+.m-proj .rail{background:#202020;display:flex;flex-direction:column;align-items:center;gap:1.6vmin;padding:2vmin 0}
+.m-proj .rail span{width:4.2vmin;height:4.2vmin;border-radius:1.2vmin;display:grid;place-items:center;font-size:2.2vmin;color:#aaa}
+.m-proj .rail span.on{background:#383838;color:#fff}
+.m-proj main{padding:2.4vmin}
+.m-head{display:flex;justify-content:space-between;align-items:center}
+.m-head b{font-family:var(--serif);font-size:3.2vmin}
+.m-btn{background:#f8f8f8;color:#111;border-radius:99px;padding:.9vmin 1.8vmin;font-weight:700;font-size:1.8vmin}
+.m-tabs{display:flex;gap:2.4vmin;margin:2vmin 0;color:#aaa;font-size:1.8vmin;border-bottom:1px solid #383838}
+.m-tabs span{padding-bottom:1vmin}
+.m-tabs .on{color:#fff;border-bottom:2px solid var(--violet)}
+.m-cards{display:grid;grid-template-columns:1fr 1fr;gap:1.6vmin}
+.m-card{background:#2b2b2b;border-radius:1.6vmin;padding:1.8vmin;display:flex;flex-direction:column;gap:.8vmin}
+.m-card .ic{width:4.4vmin;height:4.4vmin;border-radius:1.2vmin;display:grid;place-items:center;font-size:2.4vmin}
+.m-card b{font-size:2vmin}
+.m-card small{color:#aaa;font-size:1.6vmin}
+.avs{display:flex}
+.avs i{width:2.8vmin;height:2.8vmin;border-radius:50%;display:grid;place-items:center;font-size:1.4vmin;font-style:normal;font-weight:700;color:#111;margin-left:-.6vmin;border:2px solid #2b2b2b}
+.avs i:first-child{margin-left:0}
+@media (max-aspect-ratio: 1/1){
+  .m-proj{grid-template-columns:10vmin 1fr;min-height:0}
+  .m-proj .rail span{width:6.6vmin;height:6.6vmin;font-size:3.4vmin}
+  .m-head b{font-size:5vmin}.m-btn,.m-tabs{font-size:3vmin}
+  .m-card b{font-size:3.3vmin}.m-card small{font-size:2.8vmin}.m-card .ic{width:6.4vmin;height:6.4vmin;font-size:3.6vmin}
+  .avs i{width:4.6vmin;height:4.6vmin;font-size:2.4vmin}
+}
+
+.m-slack{background:#1a1d21;padding:0}
+.m-slack .ch{padding:1.6vmin 2.2vmin;border-bottom:1px solid #2e3136;font-weight:800;font-size:2.2vmin;display:flex;justify-content:space-between}
+.m-slack .ch small{font-weight:500;color:#9a9da3;font-size:1.7vmin}
+.msg{display:grid;grid-template-columns:4.6vmin 1fr;gap:1.6vmin;padding:1.8vmin 2.2vmin}
+.av{width:4.6vmin;height:4.6vmin;border-radius:1.1vmin;display:grid;place-items:center;font-weight:800;font-size:2.2vmin;color:#111}
+.av.brain{background:linear-gradient(135deg,#b89af9,#6e4fb2);color:#fff}
+.msg b{font-size:2vmin}.msg .t{color:#9a9da3;font-size:1.6vmin;margin-left:.8vmin}
+.msg .app{font-size:1.3vmin;background:#2e3136;color:#c7c9cc;border-radius:.4vmin;padding:.1vmin .6vmin;margin-left:.6vmin;vertical-align:middle}
+.msg p{margin-top:.5vmin;color:#d1d2d3;line-height:1.4;font-size:2vmin}
+.mention{background:rgba(29,155,209,.2);color:#1d9bd1;border-radius:.4vmin;padding:0 .4vmin}
+.ans-list{margin:.8vmin 0 0;padding-left:2.6vmin;color:#d1d2d3;line-height:1.5;font-size:1.9vmin}
+.sl-btns{display:flex;gap:1vmin;margin-top:1.4vmin;flex-wrap:wrap}
+.sl-btns span{border:1px solid #4a4d52;border-radius:.8vmin;padding:.7vmin 1.4vmin;font-size:1.7vmin;font-weight:700;color:#e8e8e8}
+.typing{display:flex;gap:.6vmin;padding:0 2.2vmin 1.6vmin 8.4vmin;color:#9a9da3;font-size:1.6vmin}
+@media (max-aspect-ratio: 1/1){
+  .m-slack .ch{font-size:3.8vmin}.m-slack .ch small{font-size:3vmin}
+  .msg{grid-template-columns:8vmin 1fr}.av{width:8vmin;height:8vmin;font-size:3.6vmin}
+  .msg b,.msg p{font-size:3.4vmin}.msg .t{font-size:2.8vmin}.msg .app{font-size:2.2vmin}
+  .ans-list{font-size:3.2vmin;padding-left:4.4vmin}.sl-btns span{font-size:3vmin}
+}
+
+.m-chat{padding:2.6vmin;display:flex;flex-direction:column;gap:2vmin;background:radial-gradient(120% 90% at 50% 120%,#1c162a,#111 60%)}
+.bubble{align-self:flex-end;max-width:84%;background:#383838;border-radius:2vmin 2vmin .6vmin 2vmin;padding:1.6vmin 2vmin;line-height:1.4}
+.att{display:inline-flex;margin-top:1vmin;gap:.8vmin;align-items:center;background:#2b2b2b;border-radius:1vmin;padding:.6vmin 1.2vmin;font-size:.9em;color:#ddd}
+.answer{display:grid;grid-template-columns:4.4vmin 1fr;gap:1.6vmin}
+.answer .av{width:4.4vmin;height:4.4vmin}
+.answer p{line-height:1.45;color:#e7e3f0}
+.file{display:grid;grid-template-columns:auto 1fr auto;gap:1.6vmin;align-items:center;background:#2b2b2b;border-radius:1.6vmin;padding:1.2vmin;margin-top:1.2vmin}
+.thumb{width:11vmin;height:6.6vmin;border-radius:.8vmin;position:relative;overflow:hidden}
+.thumb.ppt{background:#211a31;padding:.8vmin}
+.thumb.ppt b{font-family:var(--serif);font-size:1.6vmin;color:#fff;display:block}
+.thumb.ppt i{position:absolute;right:.8vmin;bottom:.8vmin;width:3.6vmin;height:3.6vmin;border-radius:50%;background:var(--violet)}
+.thumb.ppt s{position:absolute;left:.8vmin;bottom:1.2vmin;width:4.4vmin;height:.5vmin;background:#b89af9;text-decoration:none}
+.thumb.xls{background:#f8f8f8;background-image:linear-gradient(#c9e7d6 1px,transparent 1px),linear-gradient(90deg,#c9e7d6 1px,transparent 1px);background-size:2.2vmin 1.3vmin}
+.thumb.doc{background:#f8f8f8;padding:.9vmin}
+.thumb.doc i{display:block;height:.45vmin;background:#c8c2d6;margin-bottom:.7vmin;border-radius:1px}
+.thumb.doc i:first-child{width:60%;background:#211a31}
+.file b{display:block;font-size:1em}
+.file small{color:#aaa;font-size:.85em}
+.dl{width:4.4vmin;height:4.4vmin;border-radius:50%;background:#383838;display:grid;place-items:center;font-size:2.2vmin}
+@media (max-aspect-ratio: 1/1){
+  .answer{grid-template-columns:7vmin 1fr}.answer .av{width:7vmin;height:7vmin}
+  .thumb{width:17vmin;height:10vmin}.thumb.ppt b{font-size:2.6vmin}.dl{width:7vmin;height:7vmin;font-size:3.4vmin}
+}
+
+/* ---------- slide specific ---------- */
+/* intro */
+.intro .logo{display:flex;align-items:center;justify-content:center;gap:2.4vmin;font-family:var(--serif);font-weight:700;font-size:var(--fs-hero);line-height:1}
+.intro .logo svg{height:.72em;width:auto;fill:#fff}
+.intro .wrapped{font-family:var(--serif);font-size:calc(var(--fs-hero)*.62);font-weight:700;line-height:1.05;margin-top:1vmin;
+  background:linear-gradient(90deg,#dbcdfc,#f3c969 55%,#dbcdfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro .date{font-size:var(--fs-s);letter-spacing:.16em;text-transform:uppercase;color:var(--violet-3);font-weight:700;margin-bottom:3vmin}
+.intro .lead{margin:3vmin auto 0;max-width:80vmin}
+.intro .tip{margin-top:4vmin;font-size:var(--fs-s);color:var(--muted)}
+.orb{position:absolute;width:56vmin;height:56vmin;border-radius:50%;left:50%;top:46%;transform:translate(-50%,-50%);z-index:0;
+  background:radial-gradient(circle at 35% 35%,rgba(219,205,252,.35),rgba(110,79,178,.25) 45%,transparent 70%)}
+.slide.active .orb{animation:pulse 6s ease-in-out infinite}
+
+/* big numbers */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6vmin;margin-top:4vmin}
+.nums .tile{display:flex;flex-direction:column;gap:1.2vmin;min-height:30vmin}
+.nums .tile .emoji{font-size:5vmin;margin-bottom:1vmin}
+.nums .tile .small{margin-top:auto;padding-top:.6vmin}
+.nums .label{font-size:var(--fs-h2);font-weight:800;line-height:1.1}
+@media (max-aspect-ratio: 1/1){ .nums{grid-template-columns:1fr 1fr;gap:3vmin} .nums .tile{min-height:0;padding:3.2vmin} .nums .tile .emoji{font-size:7vmin;margin-bottom:1vmin} .nums .label{font-size:5vmin} }
+
+/* chart */
+.chart-wrap{display:grid;grid-template-columns:1fr;gap:2vmin;margin-top:3vmin}
+.legend{display:flex;flex-wrap:wrap;gap:1.2vmin 2.6vmin;font-size:var(--fs-s);color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:1vmin}
+.legend i{width:2vmin;height:2vmin;border-radius:.5vmin;display:inline-block}
+.legend .line i{height:.6vmin;border-radius:99px;background:var(--gold)}
+.chart{position:relative;height:42vmin}
+.chart .plot{position:absolute;inset:0 0 4.4vmin 0;display:grid;grid-template-columns:repeat(12,1fr);align-items:end;border-bottom:1px solid rgba(255,255,255,.25)}
+.col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;position:relative;padding:0 .7vmin}
+.col .val{font-size:var(--fs-s);font-weight:800;text-align:center;margin-bottom:.8vmin;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-direction:column-reverse;border-radius:.8vmin .8vmin 0 0;overflow:hidden}
+.stack i{display:block}
+.c-app{background:#b89af9}.c-api{background:#6e4fb2}.c-agt{background:#f3c969}.c-evl{background:#6cc79a}
+.chart svg{position:absolute;left:0;right:0;top:0;bottom:4.4vmin;width:100%;height:calc(100% - 4.4vmin);overflow:visible;pointer-events:none}
+.months{position:absolute;left:0;right:0;bottom:0;height:4.4vmin;display:grid;grid-template-columns:repeat(12,1fr);align-items:center;text-align:center;font-size:var(--fs-s);color:var(--muted)}
+.chart svg path{stroke-width:.5vmin}
+.chart-wrap .foot{margin:1.2vmin 0 0;font-size:var(--fs-s);color:var(--muted)}
+@media (max-aspect-ratio: 1/1){ .chart{height:84vmin} .col{padding:0 .4vmin} .col .val{font-size:2.8vmin} .months{font-size:2.8vmin} }
+
+/* engine */
+.engine svg{width:100%;height:auto;max-height:62vmin;display:block;margin:0 auto}
+.engine .node circle{fill:#2b2340;stroke:rgba(219,205,252,.35);stroke-width:1.5}
+.engine .node text{fill:#f8f8f8;font-family:var(--sans);font-weight:700}
+.engine .core{fill:url(#coreGrad)}
+@media (max-aspect-ratio: 1/1){ .engine svg{max-height:84vmin} }
+
+/* features */
+.feat{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vmin;margin-top:3.4vmin}
+.feat .tile{display:flex;align-items:center;gap:1.6vmin;padding:1.9vmin 2vmin;font-size:var(--fs-s);font-weight:700;line-height:1.2}
+.feat .tile .emoji{font-size:3.6vmin}
+.soon{margin-top:3vmin;display:flex;flex-wrap:wrap;gap:1.2vmin;align-items:center}
+.soon .small{margin-right:1vmin}
+.soon .chip{background:rgba(243,201,105,.14);border-color:rgba(243,201,105,.4);color:#fbe7b5}
+@media (max-aspect-ratio: 1/1){ .feat{grid-template-columns:1fr 1fr;gap:2vmin} .feat .tile{font-size:3.5vmin;padding:2.4vmin} .feat .tile .emoji{font-size:5.4vmin} }
+
+/* bugs */
+.bugs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:3vmin 6vmin;align-items:center}
+.bugnums{display:flex;flex-direction:column;gap:1.6vmin;margin-top:3.4vmin}
+.bugnums .tile{display:flex;align-items:center;gap:2.2vmin;padding:1.6vmin 2.6vmin}
+.bugnums .num{flex:none;width:2.1em;font-size:calc(var(--fs-num)*.72);line-height:1}
+.bugnums .small{margin:0;font-weight:600}
+@media (max-aspect-ratio: 1/1){
+  .bugs{grid-template-columns:1fr}
+  .bugnums{flex-direction:row;margin-top:2.6vmin}
+  .bugnums .tile{flex:1;flex-direction:column;align-items:flex-start;gap:.8vmin}
+  .bugnums .num{width:auto}
+}
+.oops{display:grid;gap:1.6vmin;margin-top:3vmin}
+.oops .tile{display:grid;grid-template-columns:auto 1fr;gap:2vmin;align-items:center;font-size:var(--fs-b);line-height:1.3;font-weight:600}
+.oops .tile .emoji{font-size:5vmin}
+.oops .when{display:block;font-size:var(--fs-s);font-weight:600;color:#5b4d2a;margin-top:.4vmin}
+@media (max-aspect-ratio: 1/1){ .bugnums{display:grid;grid-template-columns:repeat(3,1fr);gap:2vmin} .bugnums .tile{min-width:0;padding:2.4vmin} .bugnums .num{font-size:8.4vmin} .bugnums .small{font-size:3.2vmin} .oops .tile .emoji{font-size:7vmin} }
+
+/* fun facts */
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:2.2vmin;margin-top:3.4vmin}
+.facts .tile{display:grid;grid-template-columns:auto 1fr;gap:2.2vmin;align-items:center;padding:2.6vmin 3vmin}
+.facts .emoji{font-size:6vmin}
+.facts .big{font-family:var(--serif);font-size:calc(var(--fs-num)*.62);font-weight:700;line-height:1.05}
+.facts .cap{font-size:var(--fs-s);line-height:1.35;color:var(--ink-2);margin-top:.6vmin}
+.light .facts .cap{color:#3d3352}
+@media (max-aspect-ratio: 1/1){ .facts{grid-template-columns:1fr;gap:2.4vmin} .facts .tile{padding:3vmin} .facts .emoji{font-size:8vmin} .facts .big{font-size:7.4vmin} }
+
+/* tests */
+.bars{display:grid;gap:2.4vmin;margin-top:3.4vmin}
+.brow{display:grid;grid-template-columns:20vmin 1fr;gap:2vmin;align-items:center}
+.brow .lbl{font-size:var(--fs-s);font-weight:700;color:var(--ink-2);text-align:right}
+.btrack{height:7vmin;position:relative}
+.bfill{height:100%;border-radius:1.2vmin;display:flex;align-items:center;justify-content:flex-end;padding:0 2vmin;font-weight:800;font-size:var(--fs-b);color:#111;min-width:max-content}
+.bfill.start{background:#dbcdfc;width:9.7%}
+.bfill.end{background:linear-gradient(90deg,#6cc79a,#f3c969);width:100%}
+.areas{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vmin;margin-top:3vmin}
+.areas .tile{padding:2vmin}
+.areas b{display:block;font-size:var(--fs-b)}
+.areas .small{margin-top:.4vmin}
+.areas .x{color:var(--green);font-weight:800}
+@media (max-aspect-ratio: 1/1){ .brow{grid-template-columns:1fr;gap:1vmin} .brow .lbl{text-align:left} .btrack{height:10vmin} .areas{grid-template-columns:1fr 1fr;gap:2vmin} .areas .tile{padding:2.6vmin} }
+
+/* ai */
+.ai-grid{display:grid;grid-template-columns:auto 1fr;gap:5vmin;align-items:center;margin-top:3vmin}
+.donut{width:40vmin;height:40vmin;position:relative}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut .lbl .num{font-size:10vmin}
+.donut .lbl .small{max-width:24vmin;color:var(--ink-2)}
+.ai-list{display:grid;gap:1.6vmin}
+.ai-list .tile{display:grid;grid-template-columns:auto 1fr;gap:1.8vmin;align-items:center;padding:1.8vmin 2.2vmin;font-size:var(--fs-s);line-height:1.35}
+.ai-list .tile b{font-size:var(--fs-b)}
+.ai-list .emoji{font-size:4vmin}
+.tools{margin-top:2.6vmin;display:flex;gap:1.2vmin;flex-wrap:wrap;align-items:center}
+@media (max-aspect-ratio: 1/1){ .ai-grid{grid-template-columns:1fr;gap:3vmin;justify-items:center} .donut{width:52vmin;height:52vmin} .donut .lbl .num{font-size:13vmin} .donut .lbl .small{max-width:34vmin} .ai-list{width:100%} .ai-list .emoji{font-size:6vmin} }
+
+/* code volume */
+.vol{display:grid;grid-template-columns:1.2fr 1fr;gap:5vmin;align-items:center}
+.vol .num{font-size:calc(var(--fs-num)*1.15)}
+.vol svg{width:100%;max-height:60vmin}
+.vol .facts{grid-template-columns:1fr;margin-top:3vmin}
+@media (max-aspect-ratio: 1/1){ .vol{grid-template-columns:1fr;gap:2vmin} .vol svg{max-height:66vmin} .vol .num{font-size:13vmin} }
+
+/* credits */
+.credits .names{display:flex;flex-wrap:wrap;justify-content:center;gap:1.8vmin 4.4vmin;margin:4vmin auto 0;max-width:140vmin}
+.credits .name{font-family:var(--serif);font-size:calc(var(--fs-h2)*1.02);font-weight:700;line-height:1.2;white-space:nowrap}
+.credits .name::before{content:"✦";color:var(--gold);font-size:.6em;vertical-align:middle;margin-right:.55em}
+.credits .thanks{margin-top:4vmin;font-size:var(--fs-b);color:var(--ink-2)}
+@media (max-aspect-ratio: 1/1){ .credits .names{gap:2.6vmin 5vmin} .credits .name{font-size:5.4vmin} }
+
+/* summary */
+.card{width:min(100%,104vmin);margin:0 auto;border-radius:3.4vmin;padding:4.4vmin;position:relative;overflow:hidden;
+  background:linear-gradient(150deg,#2b1a55 0%,#1c162a 55%,#3a1530 100%);border:1px solid rgba(219,205,252,.25);box-shadow:0 4vmin 10vmin rgba(0,0,0,.5)}
+.card::after{content:"";position:absolute;width:60vmin;height:60vmin;right:-24vmin;top:-30vmin;border-radius:50%;background:radial-gradient(circle,rgba(184,154,249,.35),transparent 65%)}
+.card .top{display:flex;align-items:center;justify-content:space-between;gap:2vmin;position:relative;z-index:1}
+.card .top .ttl{font-family:var(--serif);font-size:calc(var(--fs-h1)*.82);font-weight:700;line-height:1}
+.card .top svg{height:3vmin;width:auto;fill:#fff}
+.card .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2vmin;margin-top:3.4vmin;position:relative;z-index:1}
+.card .grid .num{font-size:calc(var(--fs-num)*.7)}
+.card .grid .small{color:var(--ink-2);margin-top:.6vmin}
+.card .launches{margin-top:3vmin;display:flex;flex-wrap:wrap;gap:1.2vmin;position:relative;z-index:1}
+.card .foot{margin-top:3.4vmin;display:flex;align-items:center;justify-content:space-between;gap:2vmin;position:relative;z-index:2;flex-wrap:wrap}
+.replay{display:inline-flex;align-items:center;gap:1.2vmin;border:0;border-radius:99px;padding:1.6vmin 3.2vmin;background:#fff;color:#111;font-weight:800;font-size:var(--fs-b);cursor:pointer}
+.replay svg{width:3vmin;height:3vmin;fill:currentColor}
+.replay:focus-visible{outline:3px solid var(--violet-2);outline-offset:3px}
+@media (max-aspect-ratio: 1/1){ .card{padding:5vmin} .card .grid{grid-template-columns:1fr 1fr;gap:3vmin} .card .grid .num{font-size:9vmin} .card .top svg{height:4.4vmin} .replay svg{width:5vmin;height:5vmin} }
+
+@media (prefers-reduced-motion: reduce){
+  .slide.active .a,.slide.active .a.pop,.slide.active .a.sl,.slide.active .a.sr{animation:fadeIn .5s ease calc(var(--d,0s) * .4) both}
+  .slide.active .grow-y,.slide.active .grow-x,.slide.active .draw,.slide.active .dash-in{animation:fadeIn .5s ease calc(var(--d,0s) * .4) both}
+  .slide.active .orb,#start .go{animation:none}
+  .bgl{transition:none}
+}
+</style>
+</head>
+<body class="paused" data-tone="dark">
+<div id="app">
+  <div id="bg" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div class="progress" aria-hidden="true"></div>
+  <div class="brandtag" aria-hidden="true">
+    <svg viewBox="0 0 30 12" fill="currentColor"><path d="M7.22363 7.5874V0.716309H9.69336V11.437H6.77539L2.46973 4.68115V11.437H0V0.716309H2.84473L7.22363 7.5874ZM30 11.437H27.2314L26.6279 9.65674H22.4453L21.9092 11.437H19.2188L22.8818 0.716309H25.998L30 11.437ZM15.4307 0.562988C17.8336 0.563151 19.7812 2.49295 19.7812 4.87354C19.7811 7.25396 17.8335 9.18392 15.4307 9.18408C13.0277 9.18408 11.0793 7.25406 11.0791 4.87354C11.0791 2.49285 13.0276 0.562988 15.4307 0.562988ZM23.1533 7.31201H25.8311L24.4131 3.13232L23.1533 7.31201ZM15.4307 2.93408C14.3497 2.93408 13.4727 3.80265 13.4727 4.87354C13.4727 5.94447 14.3496 6.81299 15.4307 6.81299C16.5115 6.81283 17.3877 5.94437 17.3877 4.87354C17.3876 3.80275 16.5115 2.93425 15.4307 2.93408Z"/></svg>
+    <span>Brain Wrapped 2026</span>
+  </div>
+
+  <main id="stage" aria-live="off">
+
+    <!-- 1 intro -->
+    <section class="slide intro" data-dur="8" data-bg="night" data-fx="snow" aria-label="NoA Brain Wrapped 2026. Our year in review, 1 January to 11 December 2026.">
+      <div class="orb" aria-hidden="true"></div>
+      <div class="in center">
+        <p class="date a fade" style="--d:.2s">1 January – 11 December 2026</p>
+        <h1 class="logo a pop" style="--d:.5s">
+          <svg viewBox="0 0 30 12" aria-label="NoA"><path d="M7.22363 7.5874V0.716309H9.69336V11.437H6.77539L2.46973 4.68115V11.437H0V0.716309H2.84473L7.22363 7.5874ZM30 11.437H27.2314L26.6279 9.65674H22.4453L21.9092 11.437H19.2188L22.8818 0.716309H25.998L30 11.437ZM15.4307 0.562988C17.8336 0.563151 19.7812 2.49295 19.7812 4.87354C19.7811 7.25396 17.8335 9.18392 15.4307 9.18408C13.0277 9.18408 11.0793 7.25406 11.0791 4.87354C11.0791 2.49285 13.0276 0.562988 15.4307 0.562988ZM23.1533 7.31201H25.8311L24.4131 3.13232L23.1533 7.31201ZM15.4307 2.93408C14.3497 2.93408 13.4727 3.80265 13.4727 4.87354C13.4727 5.94447 14.3496 6.81299 15.4307 6.81299C16.5115 6.81283 17.3877 5.94437 17.3877 4.87354C17.3876 3.80275 16.5115 2.93425 15.4307 2.93408Z"/></svg>
+          <span>Brain</span>
+        </h1>
+        <p class="wrapped a" style="--d:1.2s">Wrapped 2026</p>
+        <p class="lead a" style="--d:2.2s">Everything the team delivered this year, in under three minutes.</p>
+        <p class="tip a fade" style="--d:4.4s">🎄 Grab a glögg and enjoy the show.</p>
+      </div>
+    </section>
+
+    <!-- 2 big numbers -->
+    <section class="slide" data-dur="11" data-bg="violet" data-fx="confetti" aria-label="This year the team shipped 1,673 changes, completed 838 tasks, saved 3,961 commits and made 145 releases. That is almost five shipped changes a day, weekends included.">
+      <div class="in">
+        <p class="eyebrow a fade" style="--d:.2s">The year in numbers</p>
+        <h2 class="h1 a" style="--d:.4s">This year, the team…</h2>
+        <div class="nums">
+          <div class="tile a pop" style="--d:1s"><span class="emoji">🚀</span><span class="num" data-count="1673" data-delay="1.1">1,673</span><span class="label">changes shipped</span><span class="small">each one reviewed and merged</span></div>
+          <div class="tile a pop" style="--d:1.7s"><span class="emoji">✅</span><span class="num" data-count="838" data-delay="1.8">838</span><span class="label">tasks completed</span><span class="small">tickets closed as done</span></div>
+          <div class="tile a pop" style="--d:2.4s"><span class="emoji">💾</span><span class="num" data-count="3961" data-delay="2.5">3,961</span><span class="label">commits</span><span class="small">small saved steps of work</span></div>
+          <div class="tile a pop" style="--d:3.1s"><span class="emoji">📦</span><span class="num" data-count="145" data-delay="3.2">145</span><span class="label">releases</span><span class="small">43 app versions + 102 agent releases</span></div>
+        </div>
+        <p class="punch a" style="--d:6.4s">That's almost <span class="hl">5 shipped changes every day</span> — weekends included.</p>
+      </div>
+    </section>
+
+    <!-- 3 month chart -->
+    <section class="slide" data-dur="11" data-bg="ink" aria-label="Month by month chart of shipped changes. A slow start, then September: 327 changes, October: 430, November: 241 and 196 in the first 11 days of December. October alone beat January to May combined, which had 323.">
+      <div class="in">
+        <p class="eyebrow a fade" style="--d:.2s">Month by month</p>
+        <h2 class="h1 a" style="--d:.4s">Slow start. <span class="hl">Then September.</span></h2>
+        <div class="chart-wrap">
+          <div class="legend a fade" style="--d:.9s">
+            <span><i class="c-app"></i>Web app</span><span><i class="c-api"></i>Backend</span><span><i class="c-agt"></i>AI agents</span><span><i class="c-evl"></i>Quality checks</span><span class="line"><i></i>Tasks completed</span>
+          </div>
+          <div class="chart" id="chart"></div>
+          <p class="foot a fade" style="--d:5.6s">* December covers only the first 11 days.</p>
+        </div>
+        <p class="punch a" style="--d:7.2s">October alone <span class="hl">(430)</span> beat January to May combined <span class="hv">(323)</span>.</p>
+      </div>
+    </section>
+
+    <!-- 4 projects -->
+    <section class="slide" data-dur="12" data-bg="lavender" data-tone="light" aria-label="Big launch number one, April: Projects. Shared spaces where a team keeps instructions, files and chats together. First built in March, live for everyone on 22 April, templates in June, invite many people at once in September, star favourites in November.">
+      <div class="in split light">
+        <div>
+          <p class="eyebrow a fade" style="--d:.2s">Big launch #1 · April</p>
+          <h2 class="h1 a" style="--d:.4s">Projects</h2>
+          <p class="lead a" style="--d:1s">Shared spaces where a team keeps its instructions, files and chats together — so Brain knows the context.</p>
+          <div class="timeline">
+            <span class="chip a sl" style="--d:2.2s"><b>Mar</b> first built</span>
+            <span class="chip a sl" style="--d:2.6s"><b>22 Apr</b> live for everyone</span>
+            <span class="chip a sl" style="--d:3s"><b>Jun</b> templates</span>
+            <span class="chip a sl" style="--d:3.4s"><b>Sep</b> invite many at once</span>
+            <span class="chip a sl" style="--d:3.8s"><b>Nov</b> star favourites</span>
+          </div>
+        </div>
+        <div class="mock a sr" style="--d:1.2s" aria-hidden="true">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="m-proj">
+            <div class="rail"><span>✦</span><span>💬</span><span class="on">📁</span><span>⭐</span><span>⚙︎</span></div>
+            <main>
+              <div class="m-head"><b>Projects</b><span class="m-btn">+ New project</span></div>
+              <div class="m-tabs"><span class="on">My projects</span><span>Shared</span><span>Templates</span></div>
+              <div class="m-cards">
+                <div class="m-card a pop" style="--d:2s"><span class="ic" style="background:#3b2f5c">🚀</span><b>Product launch</b><small>14 chats · 6 files</small><div class="avs"><i style="background:#b89af9">A</i><i style="background:#f3c969">J</i><i style="background:#6cc79a">R</i></div></div>
+                <div class="m-card a pop" style="--d:2.4s"><span class="ic" style="background:#4a2a2a">🎯</span><b>Sales pitch</b><small>9 chats · 12 files</small><div class="avs"><i style="background:#e5716b">S</i><i style="background:#b89af9">D</i></div></div>
+                <div class="m-card a pop" style="--d:2.8s"><span class="ic" style="background:#24402f">📚</span><b>Onboarding guide</b><small>5 chats · 3 files</small><div class="avs"><i style="background:#6cc79a">N</i><i style="background:#f3c969">P</i><i style="background:#b89af9">O</i></div></div>
+                <div class="m-card a pop" style="--d:3.2s"><span class="ic" style="background:#4a3c1c">🎄</span><b>Team offsite</b><small>3 chats · 2 files</small><div class="avs"><i style="background:#f3c969">E</i><i style="background:#e5716b">B</i></div></div>
+              </div>
+            </main>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 slack -->
+    <section class="slide" data-dur="11" data-bg="pine" data-fx="snow-light" aria-label="Big launch number two, August: Brain moved into Slack. Ask in any channel or message, rate answers and open projects without leaving Slack. First reply on 6 July, open to the whole workspace on 31 August, projects in Slack in September, sign in with Slack in October.">
+      <div class="in split">
+        <div>
+          <p class="eyebrow a fade" style="--d:.2s;color:#a8e0c3">Big launch #2 · August</p>
+          <h2 class="h1 a" style="--d:.4s">Brain moved into Slack</h2>
+          <p class="lead a" style="--d:1s">Ask in any channel or direct message, rate the answer and open your projects — without leaving Slack.</p>
+          <div class="timeline">
+            <span class="chip a sl" style="--d:2.2s"><b>6 Jul</b> first reply</span>
+            <span class="chip a sl" style="--d:2.6s"><b>31 Aug</b> open to everyone</span>
+            <span class="chip a sl" style="--d:3s"><b>Sep</b> projects in Slack</span>
+            <span class="chip a sl" style="--d:3.4s"><b>Oct</b> sign in with Slack</span>
+          </div>
+        </div>
+        <div class="mock m-slack a sr" style="--d:1.2s" aria-hidden="true">
+          <div class="ch"><span># ask-brain</span><small>👥 214</small></div>
+          <div class="msg a fade" style="--d:2s"><span class="av" style="background:#f3c969">K</span><div><b>Kim</b><span class="t">10:42</span><p><span class="mention">@NoA Brain</span> who knows Flutter and is free in January?</p></div></div>
+          <div class="msg a fade" style="--d:3.6s"><span class="av brain">✦</span><div><b>NoA Brain</b><span class="app">APP</span><span class="t">10:42</span>
+            <p>I found <b>3 people</b> with Flutter on their CV who have time in January:</p>
+            <ul class="ans-list"><li>Alex — free from 7 Jan</li><li>Sam — 60% free all month</li><li>Charlie — free from 19 Jan</li></ul>
+            <div class="sl-btns"><span>👍 Helpful</span><span>👎 Not helpful</span></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 new engine -->
+    <section class="slide engine" data-dur="12" data-bg="cosmic" aria-label="Big launch number three, November: a brand-new engine. Brain now leads a team of specialist agents for sales, finance, CVs and skills, companies, the web, availability and who's who. It switched over on 13 November and the old engine was retired ten days later. The lead agent alone was released 60 times this year.">
+      <div class="in split">
+        <div>
+          <p class="eyebrow a fade" style="--d:.2s">Big launch #3 · November</p>
+          <h2 class="h1 a" style="--d:.4s">A <span class="nw">brand-new</span> engine</h2>
+          <p class="lead a" style="--d:1s">Brain now leads a team of specialist agents. Everyone switched over on <b>13 November</b>; the old engine was retired ten days later.</p>
+          <p class="punch a" style="--d:7.4s">The lead agent alone was released <span class="hl">60 times</span> this year.</p>
+        </div>
+        <div aria-hidden="true">
+          <svg viewBox="0 0 400 400" role="img">
+            <defs><radialGradient id="coreGrad" cx="40%" cy="35%"><stop offset="0" stop-color="#dbcdfc"/><stop offset=".5" stop-color="#a681f7"/><stop offset="1" stop-color="#6e4fb2"/></radialGradient></defs>
+            <g id="spokes" stroke="#b89af9" stroke-width="2" stroke-linecap="round" fill="none" opacity=".75"></g>
+            <g id="nodes"></g>
+            <g class="a pop" style="--d:1.4s;transform-origin:200px 200px">
+              <circle class="core" cx="200" cy="200" r="62"/>
+              <text x="200" y="194" text-anchor="middle" font-family="ui-serif, Georgia, serif" font-weight="700" font-size="24" fill="#fff">NoA</text>
+              <text x="200" y="220" text-anchor="middle" font-family="ui-serif, Georgia, serif" font-weight="700" font-size="24" fill="#fff">Brain</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 files -->
+    <section class="slide" data-dur="11" data-bg="ember" aria-label="Big launch number four, all year: Brain makes files, not just answers. Word, Excel, PowerPoint and PDF in the NoA look. It can edit decks too, and read files up to 30 megabytes.">
+      <div class="in split">
+        <div>
+          <p class="eyebrow a fade" style="--d:.2s;color:#ffc2bd">Big launch #4 · all year</p>
+          <h2 class="h1 a" style="--d:.4s">Brain makes files, not just answers</h2>
+          <p class="lead a" style="--d:1s">Word, Excel, PowerPoint and PDF — in the NoA look. It can edit your decks too, and read files up to 30 MB.</p>
+          <div class="timeline">
+            <span class="chip a sl" style="--d:2.2s"><b>Jun</b> creates files</span>
+            <span class="chip a sl" style="--d:2.6s"><b>Aug</b> edits slides</span>
+            <span class="chip a sl" style="--d:3s"><b>Nov</b> NoA brand kit</span>
+            <span class="chip a sl" style="--d:3.4s"><b>30 Nov</b> 30 MB files</span>
+          </div>
+        </div>
+        <div class="mock a sr" style="--d:1.2s" aria-hidden="true">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="m-chat">
+            <div class="bubble a fade" style="--d:1.9s">Turn this brief into a 5-slide kickoff deck and a budget sheet<br><span class="att">📄 brief.docx</span></div>
+            <div class="answer a fade" style="--d:3.2s"><span class="av brain">✦</span><div>
+              <p>Here you go — both in the NoA template.</p>
+              <div class="file a pop" style="--d:4.2s"><div class="thumb ppt"><b>Kickoff</b><s></s><i></i></div><div><b>Kickoff deck.pptx</b><small>5 slides</small></div><span class="dl">⤓</span></div>
+              <div class="file a pop" style="--d:4.8s"><div class="thumb xls"></div><div><b>Budget 2027.xlsx</b><small>3 sheets</small></div><span class="dl">⤓</span></div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 more features -->
+    <section class="slide" data-dur="11" data-bg="plum" aria-label="And a sleigh-load more: a stop button, regenerate answers, see Brain's reasoning, thumbs-down feedback, paste images, web search and links, search your chats, custom instructions, a what can Brain do guide, clickable sources, starred projects and recent chats, and the Brain Insights dashboard. Built this year and rolling out next: scheduled tasks, a notification inbox, an email assistant and a proposal builder.">
+      <div class="in">
+        <p class="eyebrow a fade" style="--d:.2s">Also new this year</p>
+        <h2 class="h1 a" style="--d:.4s">And a <span class="nw">sleigh-load</span> more 🛷</h2>
+        <div class="feat">
+          <div class="tile a pop" style="--d:1s"><span class="emoji">⏹️</span>Stop button</div>
+          <div class="tile a pop" style="--d:1.2s"><span class="emoji">🔁</span>Regenerate answers</div>
+          <div class="tile a pop" style="--d:1.4s"><span class="emoji">🧠</span>See Brain's reasoning</div>
+          <div class="tile a pop" style="--d:1.6s"><span class="emoji">👎</span>Feedback on answers</div>
+          <div class="tile a pop" style="--d:1.8s"><span class="emoji">🖼️</span>Paste images</div>
+          <div class="tile a pop" style="--d:2s"><span class="emoji">🌐</span>Web search &amp; links</div>
+          <div class="tile a pop" style="--d:2.2s"><span class="emoji">🔎</span>Search your chats</div>
+          <div class="tile a pop" style="--d:2.4s"><span class="emoji">✍️</span>Custom instructions</div>
+          <div class="tile a pop" style="--d:2.6s"><span class="emoji">📖</span>"What can Brain do?" guide</div>
+          <div class="tile a pop" style="--d:2.8s"><span class="emoji">🔢</span>Clickable sources</div>
+          <div class="tile a pop" style="--d:3s"><span class="emoji">⭐</span>Starred &amp; recent chats</div>
+          <div class="tile a pop" style="--d:3.2s"><span class="emoji">📊</span>Brain Insights dashboard</div>
+        </div>
+        <div class="soon a" style="--d:5.6s">
+          <span class="small">🎁 Built this year, rolling out next:</span>
+          <span class="chip">Scheduled tasks</span><span class="chip">Notification inbox</span><span class="chip">Email assistant</span><span class="chip">Proposal builder</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 bugs -->
+    <section class="slide" data-dur="11" data-bg="gold" data-tone="light" aria-label="Bugs squashed: 320 fixes shipped, 95 bug tickets closed and 50 fixes traced from error reports. Most memorable: Brain added seven currencies into one total and gave it a dollar sign. Brain's private thinking leaked into its answers. When the calendar was down, Brain said people weren't in it.">
+      <div class="in light bugs">
+        <div>
+          <p class="eyebrow a fade" style="--d:.2s">Keeping Brain healthy</p>
+          <h2 class="h1 a" style="--d:.4s">Bugs, squashed 🐞</h2>
+          <div class="bugnums">
+            <div class="tile a pop" style="--d:.8s"><span class="num" data-count="320" data-delay=".9">320</span><p class="small">fixes shipped</p></div>
+            <div class="tile a pop" style="--d:1.2s"><span class="num" data-count="95" data-delay="1.3">95</span><p class="small">bug tickets closed</p></div>
+            <div class="tile a pop" style="--d:1.6s"><span class="num" data-count="50" data-delay="1.7">50</span><p class="small">fixes traced from error reports</p></div>
+          </div>
+        </div>
+        <div>
+          <h3 class="h2 a" style="--d:2.6s">The most memorable</h3>
+          <div class="oops">
+            <div class="tile a sl" style="--d:3.4s"><span class="emoji">💱</span><span>Brain added seven currencies into one total — and gave it a dollar sign.<span class="when">Fixed in September</span></span></div>
+            <div class="tile a sl" style="--d:4.8s"><span class="emoji">💭</span><span>Brain's private thinking leaked into its answers.<span class="when">Fixed in July</span></span></div>
+            <div class="tile a sl" style="--d:6.2s"><span class="emoji">📅</span><span>When the calendar was down, Brain said people weren't in it.<span class="when">Fixed in November</span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 rhythm -->
+    <section class="slide" data-dur="10" data-bg="berry" aria-label="Fun facts about our rhythm. Busiest day: 23 October with 45 changes. 128 changes were merged on a Friday after 3 pm. 21 were merged between midnight and 6 am. On 10 September the AI model was upgraded, rolled back and upgraded again, all in one day.">
+      <div class="in">
+        <p class="eyebrow a fade" style="--d:.2s;color:#ffb3d1">Fun facts</p>
+        <h2 class="h1 a" style="--d:.4s">Our rhythm</h2>
+        <div class="facts">
+          <div class="tile a pop" style="--d:1s"><span class="emoji">🔥</span><div><div class="big">23 October</div><div class="cap">Busiest day of the year: <b>45 changes</b> shipped</div></div></div>
+          <div class="tile a pop" style="--d:2s"><span class="emoji">🍻</span><div><div class="big"><span data-count="128" data-delay="2.1">128</span> on Fridays</div><div class="cap">merged after 3 pm. So much for "never deploy on a Friday"</div></div></div>
+          <div class="tile a pop" style="--d:3s"><span class="emoji">🌙</span><div><div class="big"><span data-count="21" data-delay="3.1">21</span> night owls</div><div class="cap">changes merged between midnight and 6 am</div></div></div>
+          <div class="tile a pop" style="--d:4.4s"><span class="emoji">🎢</span><div><div class="big">10 September</div><div class="cap">AI model upgraded, rolled back and upgraded again — same day</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 worth the wait -->
+    <section class="slide" data-dur="11" data-bg="night2" aria-label="Worth the wait. Search your chats was requested in March 2025 and done after 592 days. The biggest single change was 42,557 lines, and 40,151 of them were one reference file. The biggest clean-up removed 20,120 lines when the old engine retired. The most edited file, the one that delivers Brain's answers, was changed 200 times.">
+      <div class="in">
+        <p class="eyebrow a fade" style="--d:.2s">More fun facts</p>
+        <h2 class="h1 a" style="--d:.4s">Worth the wait</h2>
+        <div class="facts">
+          <div class="tile a pop" style="--d:1s"><span class="emoji">⏳</span><div><div class="big"><span data-count="592" data-delay="1.1">592</span> days</div><div class="cap">"Search your chats" was requested in March 2025. Wish granted in November.</div></div></div>
+          <div class="tile a pop" style="--d:2.4s"><span class="emoji">🐘</span><div><div class="big"><span data-count="42557" data-delay="2.5">42,557</span> lines</div><div class="cap">Biggest single change — 40,151 of them one company-data reference file</div></div></div>
+          <div class="tile a pop" style="--d:3.8s"><span class="emoji">🧹</span><div><div class="big"><span data-count="20120" data-delay="3.9">20,120</span> lines</div><div class="cap">deleted in one go when the old engine was retired</div></div></div>
+          <div class="tile a pop" style="--d:5.2s"><span class="emoji">✏️</span><div><div class="big"><span data-count="200" data-delay="5.3">200</span> edits</div><div class="cap">to the year's most-edited file: the one that delivers Brain's answers</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 tests -->
+    <section class="slide" data-dur="10" data-bg="teal" aria-label="Quality: ten times more tests. From 2,133 automated tests on 1 January to 21,977 on 11 December. Web app 1,970 to 7,875. Backend 163 to 8,348. AI agents 0 to 1,976. Quality-check tooling 0 to 3,778. Every line of the web app's code is tested, and every change passes an AI code review before it is merged.">
+      <div class="in">
+        <p class="eyebrow a fade" style="--d:.2s;color:#a8e0c3">Quality</p>
+        <h2 class="h1 a" style="--d:.4s"><span class="hl">10×</span> more automated tests</h2>
+        <div class="bars">
+          <div class="brow a fade" style="--d:1s"><span class="lbl">1 January</span><div class="btrack"><div class="bfill start grow-x" style="--d:1.1s">2,133</div></div></div>
+          <div class="brow a fade" style="--d:1.8s"><span class="lbl">11 December</span><div class="btrack"><div class="bfill end grow-x" style="--d:1.9s;--dur:2s"><span data-count="21977" data-delay="1.9" data-dur="1.8">21,977</span></div></div></div>
+        </div>
+        <div class="areas">
+          <div class="tile a pop" style="--d:3.4s"><b>Web app</b><p class="small">1,970 → <span class="x">7,875</span></p></div>
+          <div class="tile a pop" style="--d:3.7s"><b>Backend</b><p class="small">163 → <span class="x">8,348</span></p></div>
+          <div class="tile a pop" style="--d:4s"><b>AI agents</b><p class="small">0 → <span class="x">1,976</span></p></div>
+          <div class="tile a pop" style="--d:4.3s"><b>Quality checks</b><p class="small">0 → <span class="x">3,778</span></p></div>
+        </div>
+        <p class="punch a" style="--d:6s">Every line of the web app's code is tested, and every change passes an AI code review before it's merged.</p>
+      </div>
+    </section>
+
+    <!-- 13 ai helpers -->
+    <section class="slide" data-dur="11" data-bg="violet2" aria-label="Our AI teammates. 46 percent of all changes were built with AI coding agents. A robot opened 102 changes to keep agent versions up to date. Eight bug fixes were started by an agent watching our error reports. Six times the agents reviewed their own workflow and improved it. Half of all changes were merged within 54 minutes. Tools: Cursor, Claude Code and Codex.">
+      <div class="in">
+        <p class="eyebrow a fade" style="--d:.2s">Tools &amp; AI helpers</p>
+        <h2 class="h1 a" style="--d:.4s">Our AI teammates 🤖</h2>
+        <div class="ai-grid">
+          <div class="donut a pop" style="--d:.9s">
+            <svg viewBox="0 0 42 42" aria-hidden="true">
+              <circle cx="21" cy="21" r="16" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6"/>
+              <circle class="dash-in" cx="21" cy="21" r="16" fill="none" stroke="url(#donutGrad)" stroke-width="6" stroke-linecap="round" pathLength="1" style="--d:1.3s;--dur:1.8s;stroke-dasharray:.457 1"/>
+              <defs><linearGradient id="donutGrad"><stop offset="0" stop-color="#f3c969"/><stop offset="1" stop-color="#b89af9"/></linearGradient></defs>
+            </svg>
+            <div class="lbl"><span class="num"><span data-count="46" data-delay="1.3" data-dur="1.8">46</span>%</span><span class="small">of all changes built with AI coding agents</span></div>
+          </div>
+          <div class="ai-list">
+            <div class="tile a sr" style="--d:2.6s"><span class="emoji">🦾</span><span><b>102 changes</b> opened by a robot that keeps agent versions up to date</span></div>
+            <div class="tile a sr" style="--d:3.6s"><span class="emoji">🩺</span><span><b>8 bug fixes</b> started by an agent watching our error reports</span></div>
+            <div class="tile a sr" style="--d:4.6s"><span class="emoji">🪞</span><span><b>6 times</b> the agents reviewed their own workflow and improved it</span></div>
+            <div class="tile a sr" style="--d:5.6s"><span class="emoji">⚡</span><span><b>54 minutes:</b> half of all changes were merged within that time</span></div>
+          </div>
+        </div>
+        <div class="tools a fade" style="--d:7s"><span class="small">Team tools:</span><span class="chip">Cursor</span><span class="chip">Claude Code</span><span class="chip">Codex</span></div>
+      </div>
+    </section>
+
+    <!-- 14 code volume -->
+    <section class="slide" data-dur="10" data-bg="ink2" aria-label="1,022,733 lines of code added this year. Printed, that is a stack of paper about two metres tall. Reading it all at a careful 300 lines an hour would take 85 working weeks. And 196,921 lines were deleted.">
+      <div class="in vol">
+        <div>
+          <p class="eyebrow a fade" style="--d:.2s">Code volume</p>
+          <div class="num a pop" style="--d:.5s"><span data-count="1022733" data-delay=".6" data-dur="2.2">1,022,733</span></div>
+          <h2 class="h2 a" style="--d:1s">lines of code added</h2>
+          <div class="facts">
+            <div class="tile a sl" style="--d:3s"><span class="emoji">🖨️</span><div><div class="big">2 metres</div><div class="cap">of paper if you printed it — taller than a doorway</div></div></div>
+            <div class="tile a sl" style="--d:4.6s"><span class="emoji">📖</span><div><div class="big">85 weeks</div><div class="cap">to read it all at a careful 300 lines an hour</div></div></div>
+          </div>
+          <p class="small a fade" style="--d:6.6s;margin-top:2.4vmin">…and 196,921 lines deleted. The best code is no code.</p>
+        </div>
+        <svg viewBox="0 0 300 300" aria-hidden="true">
+          <line x1="20" y1="270" x2="290" y2="270" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+          <g font-family="system-ui, sans-serif" font-size="11" fill="#b4adc6">
+            <line x1="20" y1="153" x2="290" y2="153" stroke="rgba(255,255,255,.12)" stroke-dasharray="4 4"/><text x="22" y="148">1 m</text>
+            <line x1="20" y1="36" x2="290" y2="36" stroke="rgba(255,255,255,.12)" stroke-dasharray="4 4"/><text x="22" y="31">2 m</text>
+          </g>
+          <!-- person 1.8 m = 210.6 units, stack 2.05 m = 239.9 units (117 units per metre) -->
+          <g class="a fade" style="--d:1.6s" fill="#8d6be0">
+            <circle cx="96" cy="78" r="16"/>
+            <rect x="78" y="98" width="36" height="82" rx="12"/>
+            <rect x="65" y="102" width="11" height="70" rx="5.5"/><rect x="116" y="102" width="11" height="70" rx="5.5"/>
+            <rect x="80" y="166" width="15" height="104" rx="6"/><rect x="97" y="166" width="15" height="104" rx="6"/>
+          </g>
+          <text class="a fade" style="--d:1.8s" x="96" y="292" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#b4adc6">1.8 m person</text>
+          <g class="grow-y" style="--d:2.2s;--dur:1.6s">
+            <rect x="170" y="30.1" width="84" height="239.9" rx="3" fill="#f8f8f8"/>
+            <g stroke="#d9d4e8" stroke-width="1">
+              <line x1="170" y1="60" x2="254" y2="60"/><line x1="170" y1="90" x2="254" y2="90"/><line x1="170" y1="120" x2="254" y2="120"/><line x1="170" y1="150" x2="254" y2="150"/><line x1="170" y1="180" x2="254" y2="180"/><line x1="170" y1="210" x2="254" y2="210"/><line x1="170" y1="240" x2="254" y2="240"/>
+            </g>
+          </g>
+          <text class="a fade" style="--d:3.4s" x="212" y="292" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#b4adc6">20,455 pages</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 15 credits -->
+    <section class="slide credits" data-dur="11" data-bg="night" data-fx="snow" aria-label="Made by: Aki Ranin, Beyhan Gul, Daniela Maric, Ekaterina Albrecht, Joel Broström, Jonas Näslund, JW, Nithin Madhuranga, Oscar Sellert, Pär Eriksson, Przemysław Kuca, Robin Klingfors and Sebastian Rasimus. Thank you for an incredible year.">
+      <div class="in center">
+        <p class="eyebrow a fade" style="--d:.2s">Credits</p>
+        <h2 class="h1 a" style="--d:.4s">Made by</h2>
+        <div class="names" id="names"></div>
+        <p class="thanks a" style="--d:6.6s">Thank you for an incredible year 💜</p>
+      </div>
+    </section>
+
+    <!-- 16 summary -->
+    <section class="slide" data-dur="10" data-bg="cosmic" data-fx="snow confetti" aria-label="Summary card: NoA Brain Wrapped 2026. 1,673 changes shipped, 838 tasks completed, 145 releases, 21,977 automated tests. Four big launches: Projects, Brain in Slack, a new engine and Brain makes files. Top month: October. Use the Watch again button to replay.">
+      <div class="in">
+        <div class="card a pop" style="--d:.3s">
+          <div class="top"><span class="ttl">Brain Wrapped 2026</span>
+            <svg viewBox="0 0 30 12" aria-label="NoA"><path d="M7.22363 7.5874V0.716309H9.69336V11.437H6.77539L2.46973 4.68115V11.437H0V0.716309H2.84473L7.22363 7.5874ZM30 11.437H27.2314L26.6279 9.65674H22.4453L21.9092 11.437H19.2188L22.8818 0.716309H25.998L30 11.437ZM15.4307 0.562988C17.8336 0.563151 19.7812 2.49295 19.7812 4.87354C19.7811 7.25396 17.8335 9.18392 15.4307 9.18408C13.0277 9.18408 11.0793 7.25406 11.0791 4.87354C11.0791 2.49285 13.0276 0.562988 15.4307 0.562988ZM23.1533 7.31201H25.8311L24.4131 3.13232L23.1533 7.31201ZM15.4307 2.93408C14.3497 2.93408 13.4727 3.80265 13.4727 4.87354C13.4727 5.94447 14.3496 6.81299 15.4307 6.81299C16.5115 6.81283 17.3877 5.94437 17.3877 4.87354C17.3876 3.80275 16.5115 2.93425 15.4307 2.93408Z"/></svg></div>
+          <div class="grid">
+            <div class="a fade" style="--d:1s"><div class="num">1,673</div><p class="small">changes shipped</p></div>
+            <div class="a fade" style="--d:1.3s"><div class="num">838</div><p class="small">tasks completed</p></div>
+            <div class="a fade" style="--d:1.6s"><div class="num">145</div><p class="small">releases</p></div>
+            <div class="a fade" style="--d:1.9s"><div class="num">21,977</div><p class="small">automated tests</p></div>
+          </div>
+          <div class="launches a fade" style="--d:2.6s"><span class="chip">📁 Projects</span><span class="chip">💬 Brain in Slack</span><span class="chip">⚙️ New engine</span><span class="chip">📄 Brain makes files</span><span class="chip">🔥 Top month: October</span></div>
+          <div class="foot a fade" style="--d:3.4s">
+            <span class="small">🎄 Happy holidays from the NoA Brain team</span>
+            <button class="replay" type="button" data-action="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>Watch again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="controls" aria-label="Player controls">
+    <button type="button" data-action="prev" aria-label="Previous slide (Left arrow)"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/></svg></button>
+    <button type="button" data-action="toggle" class="main" aria-label="Pause (Space)"><svg viewBox="0 0 24 24"><path class="ic-play" d="M8 5v14l11-7z"/><path class="ic-pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/><path class="ic-replay" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+    <button type="button" data-action="next" aria-label="Next slide (Right arrow)"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+    <span class="time" aria-hidden="true">0:00 / 0:00</span>
+    <button type="button" data-action="mute" aria-label="Mute (M)" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="ic-vol" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/><path class="ic-mute" d="M3 9v6h4l5 5V4L7 9H3zm18.4 1.4L20 9l-3 3-3-3-1.4 1.4 3 3-3 3L14 17.8l3-3 3 3 1.4-1.4-3-3z"/></svg></button>
+    <button type="button" data-action="restart" aria-label="Restart (R)"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+    <button type="button" data-action="fullscreen" aria-label="Fullscreen (F)"><svg viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zM5 14h2v3h3v2H5zm12 3v-3h2v5h-5v-2z"/></svg></button>
+  </nav>
+
+  <section id="start" aria-label="Start screen">
+    <div class="logo"><svg viewBox="0 0 30 12" fill="#fff" aria-label="NoA"><path d="M7.22363 7.5874V0.716309H9.69336V11.437H6.77539L2.46973 4.68115V11.437H0V0.716309H2.84473L7.22363 7.5874ZM30 11.437H27.2314L26.6279 9.65674H22.4453L21.9092 11.437H19.2188L22.8818 0.716309H25.998L30 11.437ZM15.4307 0.562988C17.8336 0.563151 19.7812 2.49295 19.7812 4.87354C19.7811 7.25396 17.8335 9.18392 15.4307 9.18408C13.0277 9.18408 11.0793 7.25406 11.0791 4.87354C11.0791 2.49285 13.0276 0.562988 15.4307 0.562988ZM23.1533 7.31201H25.8311L24.4131 3.13232L23.1533 7.31201ZM15.4307 2.93408C14.3497 2.93408 13.4727 3.80265 13.4727 4.87354C13.4727 5.94447 14.3496 6.81299 15.4307 6.81299C16.5115 6.81283 17.3877 5.94437 17.3877 4.87354C17.3876 3.80275 16.5115 2.93425 15.4307 2.93408Z"/></svg><span>Brain Wrapped 2026</span></div>
+    <p>The NoA Brain team's year in review. Turn your sound on 🔊</p>
+    <button class="go" type="button" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="go-label">Play the show</span></button>
+    <p class="keys" id="keys">Space pause · ← → skip · M mute · R restart · F fullscreen</p>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= data ================= */
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const PRS = { app:[34,46,40,44,20,48,19,3,11,77,43,18], api:[6,29,24,44,29,24,18,23,154,191,140,91],
+              agt:[0,2,0,2,1,1,2,5,38,69,27,49], evl:[0,0,0,2,0,2,0,11,124,93,31,38] };
+const TASKS = [29,28,44,76,44,36,38,8,84,202,163,86];
+const CREDITS = ['Aki Ranin','Beyhan Gul','Daniela Maric','Ekaterina Albrecht','Joel Broström','Jonas Näslund','JW',
+  'Nithin Madhuranga','Oscar Sellert','Pär Eriksson','Przemysław Kuca','Robin Klingfors','Sebastian Rasimus'];
+const SPECIALISTS = [['📈','Sales'],['💰','Finance'],['🧑‍💼','CVs & skills'],['🏢','Companies'],['🌐','The web'],['📅','Availability'],['👥',"Who's who"]];
+const BACKGROUNDS = {
+  night:'radial-gradient(120% 90% at 50% 115%,#4a2d8f 0%,#1c162a 48%,#09070e 100%)',
+  night2:'radial-gradient(110% 90% at 15% 0%,#3b2470 0%,#151022 50%,#08060c 100%)',
+  violet:'radial-gradient(120% 100% at 85% 0%,#8d6be0 0%,#5b3fa3 40%,#2b1a55 100%)',
+  violet2:'radial-gradient(120% 100% at 0% 100%,#6e4fb2 0%,#3a2670 45%,#1a1030 100%)',
+  ink:'radial-gradient(100% 80% at 50% 120%,#2a2040 0%,#141414 55%,#0b0b0b 100%)',
+  ink2:'radial-gradient(90% 80% at 90% 10%,#2d2347 0%,#131313 55%,#0a0a0a 100%)',
+  lavender:'radial-gradient(120% 100% at 100% 0%,#ffffff 0%,#ede6fd 40%,#cfbffa 100%)',
+  pine:'radial-gradient(120% 100% at 0% 0%,#1f5a43 0%,#123526 50%,#08170f 100%)',
+  cosmic:'radial-gradient(90% 90% at 70% 40%,#3d2a78 0%,#1c162a 50%,#07060b 100%)',
+  ember:'radial-gradient(120% 100% at 100% 100%,#9b2f37 0%,#5a1a22 45%,#22080c 100%)',
+  plum:'radial-gradient(120% 100% at 0% 0%,#4b2a6b 0%,#24163a 50%,#0e0916 100%)',
+  gold:'radial-gradient(120% 100% at 0% 0%,#fff1c9 0%,#f3c969 50%,#e2a64a 100%)',
+  berry:'radial-gradient(120% 100% at 100% 0%,#8a2756 0%,#4a1430 50%,#1c0812 100%)',
+  teal:'radial-gradient(120% 100% at 0% 100%,#1d5a5a 0%,#123838 50%,#081818 100%)'
+};
+
+/* ================= setup ================= */
+const $ = s => document.querySelector(s);
+const app = $('#app'), stage = $('#stage');
+const slides = [...stage.querySelectorAll('.slide')];
+const durs = slides.map(s => +s.dataset.dur);
+const starts = []; let acc = 0;
+for (const d of durs) { starts.push(acc); acc += d; }
+const TOTAL = acc;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = new Intl.NumberFormat('en-US');
+
+// backgrounds, one layer per slide
+const bg = $('#bg');
+const bgLayers = slides.map(s => {
+  const l = document.createElement('div'); l.className = 'bgl'; l.style.background = BACKGROUNDS[s.dataset.bg] || BACKGROUNDS.ink;
+  bg.appendChild(l); return l;
+});
+// progress segments
+const prog = $('.progress');
+const segFills = slides.map(() => { const s = document.createElement('div'); s.className = 'seg'; const i = document.createElement('i'); s.appendChild(i); prog.appendChild(s); return i; });
+
+// chart
+(function buildChart(){
+  const max = 450, el = $('#chart');
+  const plot = document.createElement('div'); plot.className = 'plot';
+  const keys = ['app','api','agt','evl'];
+  MONTHS.forEach((m, i) => {
+    const total = keys.reduce((a, k) => a + PRS[k][i], 0);
+    const col = document.createElement('div'); col.className = 'col';
+    const val = document.createElement('div'); val.className = 'val a fade'; val.style.setProperty('--d', (1.6 + i*.22 + .6) + 's'); val.textContent = total;
+    const stack = document.createElement('div'); stack.className = 'stack grow-y'; stack.style.height = (total / max * 100) + '%';
+    stack.style.setProperty('--d', (1.2 + i*.22) + 's');
+    keys.forEach(k => { if (!PRS[k][i]) return; const seg = document.createElement('i'); seg.className = 'c-' + k; seg.style.flex = PRS[k][i]; stack.appendChild(seg); });
+    col.append(val, stack); plot.appendChild(col);
+  });
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(svgNS, 'path');
+  path.setAttribute('fill', 'none'); path.setAttribute('stroke', '#f3c969');
+  path.setAttribute('stroke-linejoin', 'round'); path.setAttribute('stroke-linecap', 'round');
+  path.setAttribute('pathLength', '1'); path.setAttribute('class', 'draw');
+  path.style.setProperty('--d', '4.4s'); path.style.setProperty('--dur', '2.2s');
+  svg.appendChild(path);
+  // drawn in pixel space so pathLength-based dashes match the rendered length at any aspect ratio
+  const layout = () => {
+    const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    path.setAttribute('d', 'M' + TASKS.map((v, i) => ((i + .5) / 12 * w).toFixed(1) + ' ' + ((1 - v / max) * h).toFixed(1)).join(' L'));
+  };
+  new ResizeObserver(layout).observe(svg);
+  const months = document.createElement('div'); months.className = 'months';
+  MONTHS.forEach(m => { const s = document.createElement('span'); s.textContent = m === 'Dec' ? 'Dec*' : m; months.appendChild(s); });
+  el.append(plot, svg, months);
+})();
+
+// engine diagram
+(function buildEngine(){
+  const svgNS = 'http://www.w3.org/2000/svg', spokes = $('#spokes'), nodes = $('#nodes');
+  SPECIALISTS.forEach(([emoji, label], i) => {
+    const ang = -Math.PI / 2 + i * 2 * Math.PI / SPECIALISTS.length;
+    const x = 200 + Math.cos(ang) * 148, y = 200 + Math.sin(ang) * 148;
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', 200 + Math.cos(ang) * 64); line.setAttribute('y1', 200 + Math.sin(ang) * 64);
+    line.setAttribute('x2', x - Math.cos(ang) * 34); line.setAttribute('y2', y - Math.sin(ang) * 34);
+    line.setAttribute('pathLength', '1'); line.setAttribute('class', 'draw'); line.style.setProperty('--d', (2.2 + i * .45) + 's'); line.style.setProperty('--dur', '.7s');
+    spokes.appendChild(line);
+    const g = document.createElementNS(svgNS, 'g'); g.setAttribute('class', 'node a pop'); g.style.setProperty('--d', (2.6 + i * .45) + 's'); g.style.transformOrigin = x + 'px ' + y + 'px';
+    const c = document.createElementNS(svgNS, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 33);
+    const e = document.createElementNS(svgNS, 'text'); e.setAttribute('x', x); e.setAttribute('y', y + 2); e.setAttribute('text-anchor', 'middle'); e.setAttribute('font-size', '24'); e.setAttribute('dominant-baseline', 'middle'); e.textContent = emoji;
+    const t = document.createElementNS(svgNS, 'text'); t.setAttribute('x', x); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '15');
+    t.setAttribute('y', y + (Math.sin(ang) > 0.3 ? 52 : -42)); t.textContent = label;
+    g.append(c, e, t); nodes.appendChild(g);
+  });
+})();
+
+// credits
+(function buildCredits(){
+  const box = $('#names');
+  CREDITS.forEach((n, i) => { const d = document.createElement('div'); d.className = 'name a'; d.style.setProperty('--d', (1 + i * .36) + 's'); d.textContent = n; box.appendChild(d); });
+})();
+
+/* ================= music ================= */
+const Music = (() => {
+  const NOTE = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  const midi = n => { const m = /^([A-G])(#|b)?(-?\d)$/.exec(n); return NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (+m[3] + 1) * 12; };
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const CHORD = { G:['G','B','D'], C:['C','E','G'], D:['D','F#','A'], D7:['D','F#','A','C'], A7:['A','C#','E','G'], Em:['E','G','B'], Am:['A','C','E'], B7:['B','D#','F#','A'] };
+  const pc = n => midi(n + '4') % 12;
+  const voice = (name, lo) => CHORD[name].map(n => { let m = pc(n) + 12 * Math.floor(lo / 12); if (m < lo) m += 12; return m; }).sort((a, b) => a - b);
+  const root = (name, lo) => { let m = pc(CHORD[name][0]) + 12 * Math.floor(lo / 12); if (m < lo) m += 12; return m; };
+  const parse = s => { const out = []; let t = 0; if (!s) return out; for (const tok of s.trim().split(/\s+/)) { const [n, d] = tok.split(':'); const dur = parseFloat(d); if (n !== 'r') out.push({ b: t, d: dur, m: midi(n) }); t += dur; } return out; };
+  const chords = s => { const out = []; let t = 0; for (const tok of s.trim().split(/\s+/)) { const [n, d] = tok.split(':'); out.push({ b: t, d: +d, c: n }); t += +d; } return out; };
+
+  // Public-domain melodies: Jingle Bells (Pierpont, 1857), We Wish You a Merry Christmas and Deck the Halls (traditional).
+  const JB_VERSE = 'D4:1 B4:1 A4:1 G4:1 D4:3 D4:.5 D4:.5 D4:1 B4:1 A4:1 G4:1 E4:4 E4:1 C5:1 B4:1 A4:1 F#4:4 D5:1 D5:1 C5:1 A4:1 B4:4';
+  const JB_HALF = 'B4:1 B4:1 B4:2 B4:1 B4:1 B4:2 B4:1 D5:1 G4:1.5 A4:.5 B4:4 ';
+  const JB_CHORUS = JB_HALF + 'C5:1 C5:1 C5:1.5 C5:.5 C5:1 B4:1 B4:1 B4:.5 B4:.5 B4:1 A4:1 A4:1 B4:1 A4:2 D5:2 ' +
+                    JB_HALF + 'C5:1 C5:1 C5:1.5 C5:.5 C5:1 B4:1 B4:1 B4:.5 B4:.5 D5:1 D5:1 C5:1 A4:1 G4:3 D4:1';
+  const WW = 'G4:1 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1 D4:1 D4:1 B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 F#4:1 ';
+  const DECK_A = 'D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5 G4:1 F#4:1 G4:2 ';
+  const DECK_B = 'A4:1.5 B4:.5 C5:1 A4:1 B4:1.5 C5:.5 D5:1 A4:1 B4:.5 C#5:.5 D5:1 E5:.5 F#5:.5 G5:1 F#5:1 E5:1 D5:2 ';
+  const DECK_C = 'D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 E5:.5 E5:.5 E5:.5 E5:.5 D5:1.5 C5:.5 B4:1 A4:1 G4:2';
+  const JB_CH_CHORDS = 'G:4 G:4 G:4 G:4 C:4 G:4 A7:4 D7:4 G:4 G:4 G:4 G:4 C:4 G:4 D7:4 G:4';
+  const WW_CHORDS = 'G:3 C:3 A7:3 D:3 B7:3 Em:3 C:1 D7:2 G:3';
+
+  const SECTIONS = [
+    { beats:8,  meter:4, chords:'G:4 C:2 D7:2', mel:'', arp:'up', jingle:'shake', pad:1 },
+    { beats:32, meter:4, chords:'G:4 G:4 G:4 C:4 C:4 D:4 D7:4 G:4', mel:JB_VERSE, lead:'flute', jingle:'8', kick:'1', bass:'13', pad:1, vel:.85 },
+    { beats:64, meter:4, chords:JB_CH_CHORDS, mel:JB_CHORUS, lead:'flute', dbl:1, jingle:'8', kick:'13', snare:'24', bass:'13', pad:1 },
+    { beats:24, meter:3, chords:WW_CHORDS, mel:WW + 'G4:2 D4:1', lead:'box', jingle:'1', bass:'1', waltz:1, pad:1, vel:.9 },
+    { beats:24, meter:3, chords:WW_CHORDS, mel:WW + 'G4:3', lead:'flute', dbl:1, jingle:'123', kick:'1', bass:'1', waltz:1, pad:1 },
+    { beats:64, meter:4, chords:'G:4 G:4 Am:2 G:2 D7:2 G:2 G:4 G:4 Am:2 G:2 D7:2 G:2 D7:4 G:2 D:2 A7:4 D:4 G:4 G:4 C:2 D7:2 G:1 D7:1 G:2',
+      mel:DECK_A + DECK_A + DECK_B + DECK_C, lead:'brass', jingle:'8', kick:'13', snare:'24', bass:'13', pad:1 },
+    { beats:64, meter:4, chords:JB_CH_CHORDS, mel:JB_CHORUS, lead:'flute', dbl:1, brassPad:1, jingle:'8', kick:'13', snare:'24', bass:'13', pad:1, vel:1.05 },
+    { beats:24, meter:3, chords:WW_CHORDS, mel:WW + 'G4:3', lead:'box', jingle:'1', bass:'1', waltz:1, pad:1, vel:.85 },
+    { beats:8,  meter:4, chords:'G:6 r:2', mel:'G5:4', lead:'bell', arp:'down', jingle:'shake', bass:'end', pad:1, vel:.9 }
+  ];
+  const TOTAL_BEATS = SECTIONS.reduce((a, s) => a + s.beats, 0);
+
+  function build(totalSec) {
+    const spb = totalSec / TOTAL_BEATS, ev = [];
+    const add = (beat, type, o) => ev.push(Object.assign({ t: beat * spb, type }, o));
+    let base = 0;
+    for (const s of SECTIONS) {
+      const v = s.vel || 1;
+      for (const n of parse(s.mel)) {
+        if (s.lead) add(base + n.b, s.lead, { m: n.m, d: n.d * spb * .92, v });
+        if (s.dbl) add(base + n.b, 'bell', { m: n.m + 12, d: n.d * spb, v: v * .55 });
+      }
+      for (const c of chords(s.chords)) {
+        if (c.c === 'r') continue;
+        const b = base + c.b;
+        if (s.pad) add(b, 'pad', { ms: voice(c.c, 55), d: c.d * spb, v: v * (s.brassPad ? 1.15 : 1) });
+        if (s.bass === '13') for (let k = 0; k < c.d; k += 2) add(b + k, 'bass', { m: (k % 4 === 2 && c.d >= 4) ? root(c.c, 36) + 7 : root(c.c, 36), d: Math.min(2, c.d - k) * spb * .9, v });
+        if (s.bass === '1') for (let k = 0; k < c.d; k += 3) add(b + k, 'bass', { m: root(c.c, 36), d: spb * 1.4, v });
+        if (s.bass === 'end') add(b, 'bass', { m: root(c.c, 36), d: spb * 4, v });
+        if (s.waltz) for (let k = 0; k < c.d; k++) if ((c.b + k) % 3 !== 0) add(b + k, 'stab', { ms: voice(c.c, 60), d: spb * .5, v: v * .8 });
+        if (s.arp) {
+          const tones = voice(c.c, 67), seq = []; for (let o = 0; o < 2; o++) for (const m of tones) seq.push(m + 12 * o);
+          if (s.arp === 'down') seq.reverse();
+          const steps = s.arp === 'down' ? Math.min(c.d * 2, 8) : c.d * 2;
+          for (let k = 0; k < steps; k++) add(b + k * .5, 'bell', { m: seq[k % seq.length], d: spb, v: v * (s.arp === 'down' ? .7 : .55) * (0.75 + 0.25 * Math.sin(k)) });
+        }
+      }
+      for (let b = 0; b < s.beats; b += .5) {
+        const on = b % 1 === 0, beatInBar = Math.floor(b) % s.meter;
+        if (s.jingle === '8') add(base + b, 'jingle', { v: on ? (beatInBar === 0 ? 1 : .75) : .45 });
+        if (s.jingle === '1' && on && beatInBar === 0) add(base + b, 'jingle', { v: .8 });
+        if (s.jingle === '123' && on) add(base + b, 'jingle', { v: beatInBar === 0 ? .9 : .55 });
+        if (s.jingle === 'shake' && on && beatInBar === 0) add(base + b, 'shake', { v: .8, d: spb * 2 });
+        if (on && s.kick === '1' && beatInBar === 0) add(base + b, 'kick', { v: .8 });
+        if (on && s.kick === '13' && (beatInBar === 0 || beatInBar === 2)) add(base + b, 'kick', { v: beatInBar === 0 ? 1 : .8 });
+        if (on && s.snare === '24' && (beatInBar === 1 || beatInBar === 3)) add(base + b, 'snare', { v: .9 });
+      }
+      base += s.beats;
+    }
+    ev.sort((a, b) => a.t - b.t);
+    return ev;
+  }
+
+  // seeded noise so the reverb and percussion are identical on every run
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  function createGraph(ctx) {
+    const r = rng(2026);
+    const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = r() * 2 - 1;
+    const irLen = Math.floor(ctx.sampleRate * 2.6), ir = ctx.createBuffer(2, irLen, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < irLen; i++) d[i] = (r() * 2 - 1) * Math.pow(1 - i / irLen, 3.2); }
+    const master = ctx.createGain(); master.gain.value = .8;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .25;
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = .001; limiter.release.value = .1;
+    const verb = ctx.createConvolver(); verb.buffer = ir;
+    const verbIn = ctx.createGain(); verbIn.gain.value = .32;
+    verbIn.connect(verb); verb.connect(master);
+    master.connect(comp); comp.connect(limiter); limiter.connect(ctx.destination);
+    const shake = new Float32Array(48); for (let i = 0; i < shake.length; i++) { const x = i / shake.length; shake[i] = Math.max(0.0001, (0.5 + 0.5 * Math.sin(i * 1.9)) * Math.pow(1 - x, 1.5)); }
+    shake[shake.length - 1] = 0.0001;
+    const g = { ctx, master, verbIn, noise, shake, r, bus: null };
+    newBus(g);
+    return g;
+  }
+  function newBus(g) {
+    const { ctx } = g;
+    if (g.bus) { const old = g.bus; old.gain.setTargetAtTime(0, ctx.currentTime, .015); setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 400); }
+    const bus = ctx.createGain(); bus.connect(g.master); bus.connect(g.verbIn); g.bus = bus;
+  }
+
+  function osc(ctx, type, f, when, stop) { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, when); o.start(when); o.stop(stop); return o; }
+  function play(g, e, when) {
+    const { ctx } = g, out = g.bus;
+    switch (e.type) {
+      case 'flute': {
+        const f = hz(e.m), end = when + e.d, stop = end + .5;
+        const amp = ctx.createGain(); amp.gain.setValueAtTime(0, when); amp.gain.linearRampToValueAtTime(.15 * e.v, when + .025);
+        amp.gain.setTargetAtTime(.11 * e.v, when + .025, .12); amp.gain.setTargetAtTime(0, end, .05);
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+        const o1 = osc(ctx, 'triangle', f, when, stop), o2 = osc(ctx, 'square', f * 1.002, when, stop);
+        const g2 = ctx.createGain(); g2.gain.value = .16;
+        const lfo = osc(ctx, 'sine', 5.3, when, stop), depth = ctx.createGain();
+        depth.gain.setValueAtTime(0, when); depth.gain.linearRampToValueAtTime(f * .005, when + .3);
+        lfo.connect(depth); depth.connect(o1.frequency); depth.connect(o2.frequency);
+        o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(amp); amp.connect(out);
+        break;
+      }
+      case 'brass': {
+        const f = hz(e.m), end = when + e.d, stop = end + .5;
+        const amp = ctx.createGain(); amp.gain.setValueAtTime(0, when); amp.gain.linearRampToValueAtTime(.085 * e.v, when + .04);
+        amp.gain.setTargetAtTime(.07 * e.v, when + .04, .15); amp.gain.setTargetAtTime(0, end, .06);
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.2;
+        lp.frequency.setValueAtTime(500, when); lp.frequency.linearRampToValueAtTime(2800, when + .06); lp.frequency.setTargetAtTime(1500, when + .06, .2);
+        const o1 = osc(ctx, 'sawtooth', f, when, stop), o2 = osc(ctx, 'sawtooth', f * 1.004, when, stop), o3 = osc(ctx, 'triangle', f / 2, when, stop);
+        const g3 = ctx.createGain(); g3.gain.value = .5;
+        o1.connect(lp); o2.connect(lp); o3.connect(g3); g3.connect(lp); lp.connect(amp); amp.connect(out);
+        break;
+      }
+      case 'box': case 'bell': {
+        const f = hz(e.m), decay = e.type === 'box' ? 1.1 : 1.6, stop = when + decay + .1;
+        const amp = ctx.createGain(); amp.gain.setValueAtTime(0, when); amp.gain.linearRampToValueAtTime((e.type === 'box' ? .16 : .1) * e.v, when + .003);
+        amp.gain.exponentialRampToValueAtTime(.0005, when + decay);
+        const car = osc(ctx, 'sine', f, when, stop), mod = osc(ctx, 'sine', f * 3.5, when, stop);
+        const mg = ctx.createGain(); mg.gain.setValueAtTime(f * 1.6, when); mg.gain.exponentialRampToValueAtTime(f * .05, when + decay * .6);
+        mod.connect(mg); mg.connect(car.frequency);
+        const p2 = osc(ctx, 'sine', f * 2, when, stop), p2g = ctx.createGain();
+        p2g.gain.setValueAtTime(.35, when); p2g.gain.exponentialRampToValueAtTime(.001, when + decay * .4);
+        car.connect(amp); p2.connect(p2g); p2g.connect(amp); amp.connect(out);
+        break;
+      }
+      case 'stab': {
+        const stop = when + e.d + .4;
+        const amp = ctx.createGain(); amp.gain.setValueAtTime(0, when); amp.gain.linearRampToValueAtTime(.035 * e.v, when + .005);
+        amp.gain.exponentialRampToValueAtTime(.001, when + e.d + .3);
+        for (const m of e.ms) osc(ctx, 'triangle', hz(m), when, stop).connect(amp);
+        amp.connect(out);
+        break;
+      }
+      case 'pad': {
+        const end = when + e.d, stop = end + 1.2;
+        const amp = ctx.createGain(); amp.gain.setValueAtTime(0, when); amp.gain.linearRampToValueAtTime(.022 * e.v, when + Math.min(.35, e.d * .4));
+        amp.gain.setTargetAtTime(0, end, .18);
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1300; lp.Q.value = .4;
+        for (const m of e.ms) { const f = hz(m); osc(ctx, 'sawtooth', f * .9965, when, stop).connect(lp); osc(ctx, 'sawtooth', f * 1.0035, when, stop).connect(lp); }
+        lp.connect(amp); amp.connect(out);
+        break;
+      }
+      case 'bass': {
+        const f = hz(e.m), end = when + e.d, stop = end + .4;
+        const amp = ctx.createGain(); amp.gain.setValueAtTime(0, when); amp.gain.linearRampToValueAtTime(.3 * e.v, when + .006);
+        amp.gain.setTargetAtTime(.16 * e.v, when + .006, .18); amp.gain.setTargetAtTime(0, end, .05);
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 650;
+        osc(ctx, 'triangle', f, when, stop).connect(lp); const s = osc(ctx, 'sine', f, when, stop); s.connect(lp);
+        lp.connect(amp); amp.connect(out);
+        break;
+      }
+      case 'kick': {
+        const o = osc(ctx, 'sine', 130, when, when + .4); o.frequency.exponentialRampToValueAtTime(44, when + .12);
+        const amp = ctx.createGain(); amp.gain.setValueAtTime(.42 * e.v, when); amp.gain.exponentialRampToValueAtTime(.001, when + .32);
+        o.connect(amp); amp.connect(g.master);
+        break;
+      }
+      case 'snare': case 'jingle': case 'shake': {
+        const src = ctx.createBufferSource(); src.buffer = g.noise;
+        const amp = ctx.createGain(), f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter();
+        let len;
+        if (e.type === 'snare') {
+          f1.type = 'highpass'; f1.frequency.value = 1100; f2.type = 'bandpass'; f2.frequency.value = 2600; f2.Q.value = .6; len = .16;
+          amp.gain.setValueAtTime(.16 * e.v, when); amp.gain.exponentialRampToValueAtTime(.001, when + len);
+        } else {
+          f1.type = 'highpass'; f1.frequency.value = 6500; f2.type = 'peaking'; f2.frequency.value = 9500; f2.gain.value = 8; f2.Q.value = 1.5;
+          len = e.type === 'shake' ? e.d : .12;
+          const peak = (e.type === 'shake' ? .07 : .06) * e.v;
+          const curve = Float32Array.from(g.shake, x => x * peak);
+          amp.gain.value = 0; amp.gain.setValueCurveAtTime(curve, when, len);
+        }
+        src.connect(f1); f1.connect(f2); f2.connect(amp); amp.connect(out);
+        src.start(when, g.r() * 1.5, len + .05);
+        break;
+      }
+    }
+  }
+
+  // live playback
+  let events = [], idx = 0, live = null, volume = .8, muted = false;
+  const LOOKAHEAD = .25;
+  function lower(t) { let lo = 0, hi = events.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (events[mid].t < t) lo = mid + 1; else hi = mid; } return lo; }
+  return {
+    get ctx() { return live && live.ctx; },
+    init(totalSec) {
+      events = build(totalSec);
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      try { live = createGraph(new AC({ latencyHint: 'playback' })); } catch (e) { live = null; return false; }
+      live.master.gain.value = muted ? 0 : volume;
+      return true;
+    },
+    seek(t) {
+      if (!live) return;
+      newBus(live);
+      idx = lower(t - 1e-4);
+      for (let k = idx - 1; k >= 0 && k > idx - 60; k--) {
+        const e = events[k];
+        if (e.type === 'pad' && e.t + e.d > t + .4) play(live, Object.assign({}, e, { d: e.t + e.d - t }), live.ctx.currentTime + .02);
+      }
+    },
+    pump(t) {
+      if (!live || live.ctx.state !== 'running') return;
+      const now = live.ctx.currentTime;
+      while (idx < events.length && events[idx].t < t + LOOKAHEAD) {
+        const e = events[idx++]; const when = now + (e.t - t);
+        if (when < now - .03) continue;
+        play(live, e, Math.max(when, now));
+      }
+    },
+    suspend() { if (live && live.ctx.state === 'running') return live.ctx.suspend(); },
+    resume() { if (live && live.ctx.state !== 'running') return live.ctx.resume(); return Promise.resolve(); },
+    setMuted(m) { muted = m; if (live) live.master.gain.setTargetAtTime(m ? 0 : volume, live.ctx.currentTime, .03); },
+    async renderOffline(totalSec, sampleRate = 44100) {
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const evs = build(totalSec);
+      const ctx = new OAC(2, Math.ceil((totalSec + 1) * sampleRate), sampleRate);
+      const g = createGraph(ctx);
+      let k = 0;
+      const scheduleUntil = end => { while (k < evs.length && evs[k].t + .05 < end) { play(g, evs[k], evs[k].t + .05); k++; } };
+      scheduleUntil(1.5);
+      for (let s = 1; s < totalSec + 1; s += 1) ctx.suspend(s).then(() => { scheduleUntil(s + 1.5); ctx.resume(); });
+      const t0 = performance.now();
+      const buf = await ctx.startRendering();
+      const renderMs = performance.now() - t0;
+      let peak = 0, sumSq = 0, clipped = 0, n = 0, silentWindows = 0, windows = 0, lastSound = 0;
+      const win = sampleRate * .5;
+      for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+        const d = buf.getChannelData(ch);
+        for (let i = 0; i < d.length; i += win) {
+          let w = 0; const end = Math.min(d.length, i + win);
+          for (let j = i; j < end; j++) { const x = d[j], a = Math.abs(x); if (a > peak) peak = a; if (a >= .999) clipped++; sumSq += x * x; n++; w += x * x; }
+          const rms = Math.sqrt(w / (end - i)); if (ch === 0) { windows++; if (rms < .002) silentWindows++; else lastSound = end / sampleRate; }
+        }
+      }
+      return { seconds: buf.duration, renderSeconds: +(renderMs / 1000).toFixed(1), events: evs.length, peak, rms: Math.sqrt(sumSq / n), clippedSamples: clipped, silentHalfSeconds: silentWindows, halfSecondWindows: windows, lastAudibleSecond: lastSound };
+    }
+  };
+})();
+
+/* ================= particles ================= */
+const fx = (() => {
+  const cv = $('#fx'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, flakes = [], confetti = [], snow = 0, snowTarget = 0;
+  function resize() { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function makeFlake(y) { const s = Math.min(W, H); return { x: Math.random() * W, y: y ?? Math.random() * H, r: (Math.random() * 1.6 + .6) * s / 500, vy: (Math.random() * .5 + .35) * s / 14, sway: Math.random() * Math.PI * 2, a: Math.random() * .5 + .35 }; }
+  resize(); addEventListener('resize', resize);
+  return {
+    set(mode) {
+      if (reduceMotion) { snowTarget = 0; return; }
+      snowTarget = /snow-light/.test(mode) ? .45 : /snow/.test(mode) ? 1 : 0;
+      if (/confetti/.test(mode)) this.burst();
+    },
+    burst() {
+      if (reduceMotion) return;
+      const colors = ['#f3c969', '#b89af9', '#6cc79a', '#e5716b', '#ffffff', '#dbcdfc'], s = Math.min(W, H);
+      for (let i = 0; i < 140; i++) confetti.push({ x: W * (.2 + Math.random() * .6), y: -20 - Math.random() * H * .3, vx: (Math.random() - .5) * s * .5, vy: Math.random() * s * .2 + s * .1,
+        w: s * (.006 + Math.random() * .008), h: s * (.012 + Math.random() * .01), rot: Math.random() * 6, vr: (Math.random() - .5) * 8, c: colors[i % colors.length], life: 0 });
+    },
+    clear() { confetti = []; },
+    step(dt) {
+      snow += (snowTarget - snow) * Math.min(1, dt * 2);
+      const want = Math.round(snow * (W * H > 600000 ? 110 : 70));
+      while (flakes.length < want) flakes.push(makeFlake(flakes.length ? -10 : undefined));
+      if (flakes.length > want) flakes.length = want;
+      for (const f of flakes) { f.y += f.vy * dt; f.sway += dt * .9; f.x += Math.sin(f.sway) * dt * f.vy * .25; if (f.y > H + 10) Object.assign(f, makeFlake(-10)); }
+      const s = Math.min(W, H);
+      for (const c of confetti) { c.life += dt; c.vy += s * .35 * dt; c.vx *= (1 - dt * .8); c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vr * dt; }
+      confetti = confetti.filter(c => c.y < H + 40 && c.life < 6);
+    },
+    draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (const f of flakes) { ctx.globalAlpha = f.a * Math.min(1, snow * 1.2); ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fillStyle = '#fff'; ctx.fill(); }
+      for (const c of confetti) { ctx.globalAlpha = Math.max(0, 1 - c.life / 6); ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.fillStyle = c.c; ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); ctx.restore(); }
+      ctx.globalAlpha = 1;
+    }
+  };
+})();
+
+/* ================= player ================= */
+let t = 0, playing = false, started = false, ended = false, cur = -1, muted = false, autoPaused = false;
+let lastClock = 0, idleTimer = 0, bgZ = 0, bgTimer = 0;
+const btnToggle = $('[data-action=toggle]'), btnMute = $('[data-action=mute]'), timeEl = $('.time');
+const clock = () => (Music.ctx && Music.ctx.state === 'running') ? Music.ctx.currentTime : performance.now() / 1000;
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const indexAt = time => { let i = 0; while (i < slides.length - 1 && time >= starts[i + 1]) i++; return i; };
+
+function activate(i) {
+  if (i === cur) return;
+  const prev = slides[cur];
+  if (prev) {
+    prev.classList.remove('active'); prev.classList.add('leaving'); prev.setAttribute('aria-hidden', 'true'); prev.inert = true;
+    setTimeout(() => prev.classList.remove('leaving'), 480);
+  }
+  const s = slides[i];
+  s.classList.remove('leaving', 'active'); void s.offsetWidth; s.classList.add('active');
+  s.removeAttribute('aria-hidden'); s.inert = false;
+  bgLayers[i].style.zIndex = ++bgZ; bgLayers[i].classList.add('on');
+  clearTimeout(bgTimer);
+  bgTimer = setTimeout(() => bgLayers.forEach((l, k) => { if (k !== cur) l.classList.remove('on'); }), 900);
+  document.body.dataset.tone = s.dataset.tone || 'dark';
+  cur = i;
+  fx.clear(); fx.set(s.dataset.fx || '');
+  segFills.forEach((f, k) => { f.style.width = k < i ? '100%' : '0%'; });
+}
+function restartSlide(i) {
+  slides.forEach(s => { s.classList.remove('active', 'leaving'); s.setAttribute('aria-hidden', 'true'); s.inert = true; });
+  cur = -1; activate(i);
+}
+
+function updateCounts() {
+  const s = slides[cur]; if (!s) return;
+  const lt = t - starts[cur];
+  for (const el of s.querySelectorAll('[data-count]')) {
+    const to = +el.dataset.count, delay = +(el.dataset.delay || 0), dur = +(el.dataset.dur || 1.4);
+    let p = reduceMotion ? 1 : Math.min(1, Math.max(0, (lt - delay) / dur));
+    p = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt.format(Math.round(to * p));
+  }
+}
+
+function render() {
+  const i = indexAt(Math.min(t, TOTAL - 1e-3));
+  if (i !== cur) activate(i);
+  segFills[cur].style.width = Math.min(100, (t - starts[cur]) / durs[cur] * 100) + '%';
+  updateCounts();
+  timeEl.textContent = mmss(t) + ' / ' + mmss(TOTAL);
+}
+
+function setPlayingUI() {
+  document.body.classList.toggle('paused', !playing);
+  btnToggle.classList.toggle('is-ended', ended);
+  btnToggle.querySelector('.ic-play').style.display = (!playing && !ended) ? '' : 'none';
+  btnToggle.querySelector('.ic-pause').style.display = playing ? '' : 'none';
+  btnToggle.querySelector('.ic-replay').style.display = ended ? '' : 'none';
+  btnToggle.setAttribute('aria-label', ended ? 'Replay (Space)' : playing ? 'Pause (Space)' : 'Play (Space)');
+  if (!playing) showControls(false); else bumpIdle();
+}
+
+function play() {
+  if (ended) return restart();
+  playing = true; autoPaused = false;
+  Music.resume().then(() => { lastClock = clock(); });
+  lastClock = clock();
+  setPlayingUI();
+}
+function pause() { playing = false; Music.suspend(); setPlayingUI(); }
+function toggle() { playing ? pause() : play(); }
+function seek(nt) {
+  t = Math.max(0, Math.min(TOTAL, nt)); ended = t >= TOTAL;
+  restartSlide(indexAt(Math.min(t, TOTAL - 1e-3)));
+  Music.seek(t); lastClock = clock();
+  if (ended) { playing = false; Music.suspend(); }
+  render(); setPlayingUI();
+}
+function next() { if (cur < slides.length - 1) { seek(starts[cur + 1]); if (!playing && !ended) play(); } else finish(); }
+function prev() { const lt = t - starts[cur]; seek(lt > 1.5 || cur === 0 ? starts[cur] : starts[cur - 1]); if (!playing) play(); }
+function restart() { ended = false; seek(0); play(); }
+function finish() { t = TOTAL; ended = true; playing = false; Music.suspend(); render(); setPlayingUI(); }
+function toggleMute() { muted = !muted; Music.setMuted(muted); btnMute.setAttribute('aria-pressed', String(muted)); btnMute.setAttribute('aria-label', muted ? 'Unmute (M)' : 'Mute (M)'); updateMuteIcon(); }
+function updateMuteIcon() { btnMute.querySelector('.ic-vol').style.display = muted ? 'none' : ''; btnMute.querySelector('.ic-mute').style.display = muted ? '' : 'none'; }
+function toggleFullscreen() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+  else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+}
+if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) $('[data-action=fullscreen]').classList.add('hide');
+
+function showControls(autoHide = true) { app.classList.remove('idle'); clearTimeout(idleTimer); if (autoHide && playing) idleTimer = setTimeout(() => app.classList.add('idle'), 2600); }
+function bumpIdle() { showControls(true); }
+
+let lastFrame = performance.now();
+function frame(now) {
+  const dtWall = Math.min(.1, (now - lastFrame) / 1000); lastFrame = now;
+  if (playing) {
+    const c = clock(); t += Math.min(1, Math.max(0, c - lastClock)); lastClock = c;
+    if (t >= TOTAL) finish();
+    Music.pump(t);
+  }
+  if (started) render();
+  if (playing || ended) fx.step(dtWall);
+  fx.draw();
+  requestAnimationFrame(frame);
+}
+setInterval(() => { if (playing) { const c = clock(); Music.pump(t + Math.max(0, c - lastClock)); } }, 25);
+
+/* ================= input ================= */
+const actions = { prev, next, toggle, restart, mute: toggleMute, fullscreen: toggleFullscreen };
+document.addEventListener('click', e => {
+  if (!started) return;
+  const b = e.target.closest('[data-action]');
+  if (b) { e.stopPropagation(); if (e.detail > 0) b.blur(); actions[b.dataset.action](); bumpIdle(); return; }
+  if (e.target.closest('.controls')) return;
+  const x = e.clientX / innerWidth;
+  x < 1 / 3 ? prev() : next();
+  bumpIdle();
+});
+document.addEventListener('keydown', e => {
+  if (!started) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); } return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('button')) return;
+  const k = e.key.toLowerCase();
+  if (e.key === ' ' || k === 'k') { e.preventDefault(); toggle(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  else if (k === 'm') toggleMute();
+  else if (k === 'r') restart();
+  else if (k === 'f') toggleFullscreen();
+  else return;
+  bumpIdle();
+});
+['mousemove', 'touchstart', 'pointerdown'].forEach(ev => document.addEventListener(ev, () => { if (started) bumpIdle(); }, { passive: true }));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && playing) { pause(); autoPaused = true; }
+  else if (!document.hidden && autoPaused) { autoPaused = false; play(); }
+});
+
+/* ================= start ================= */
+const params = new URLSearchParams(location.search);
+const startSlide = Math.max(1, Math.min(slides.length, parseInt(params.get('slide') || '1', 10) || 1)) - 1;
+if (startSlide > 0) $('#go-label').textContent = 'Play from slide ' + (startSlide + 1);
+slides.forEach(s => { s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', 'slide'); s.setAttribute('aria-hidden', 'true'); s.inert = true; });
+updateMuteIcon(); setPlayingUI();
+
+function start() {
+  if (started) return;
+  started = true;
+  Music.init(TOTAL);
+  $('#start').remove();
+  seek(starts[startSlide]);
+  play();
+}
+$('#go').addEventListener('click', e => { e.stopPropagation(); start(); });
+$('#go').focus();
+requestAnimationFrame(frame);
+
+window.WRAPPED = { total: TOTAL, slides: slides.map((s, i) => ({ n: i + 1, seconds: durs[i], start: starts[i], label: s.getAttribute('aria-label') })),
+  state: () => ({ t, playing, ended, slide: cur + 1, muted, audio: Music.ctx ? Music.ctx.state : 'none' }),
+  renderMusicOffline: (sr) => Music.renderOffline(TOTAL, sr) };
+})();
+</script>
+</body>
+</html>
